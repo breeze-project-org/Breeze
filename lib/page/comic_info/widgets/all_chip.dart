@@ -103,6 +103,16 @@ class _LabelChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.calm;
+    if (c.isClassic) {
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: c.text),
+        ),
+        child: Text(label, style: Theme.of(context).textTheme.bodySmall),
+      );
+    }
 
     return Container(
       height: 26,
@@ -154,7 +164,7 @@ class _ClickableChipState extends State<_ClickableChip> {
   @override
   Widget build(BuildContext context) {
     final c = context.calm;
-    final fg = _hovering ? c.accent : c.text2;
+    final fg = c.isClassic || _hovering ? c.accent : c.text2;
 
     return MouseRegion(
       cursor: SystemMouseCursors.click,
@@ -167,8 +177,13 @@ class _ClickableChipState extends State<_ClickableChip> {
           duration: const Duration(milliseconds: 140),
           curve: Curves.easeOut,
           decoration: BoxDecoration(
-            color: _hovering ? c.accentSoft : c.surface2,
-            borderRadius: BorderRadius.circular(999),
+            color: _hovering ? c.accentSoft : (c.isClassic ? c.bg : c.surface2),
+            borderRadius: BorderRadius.circular(c.isClassic ? 10 : 999),
+            border: c.isClassic
+                ? Border.all(
+                    color: c.accent.withValues(alpha: _hovering ? .9 : .55),
+                  )
+                : null,
             boxShadow: _hovering ? c.shadowSm : const [],
           ),
           padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
@@ -176,14 +191,16 @@ class _ClickableChipState extends State<_ClickableChip> {
             widget.label,
             textHeightBehavior: kCalmTextHeightBehavior,
             strutStyle: calmStrut(11.5),
-            style: TextStyle(
-              fontSize: 11.5,
-              fontWeight: _hovering ? FontWeight.w600 : FontWeight.w500,
-              color: fg,
-              height: 1.2,
-              leadingDistribution: TextLeadingDistribution.even,
-              fontFeatures: const [FontFeature.tabularFigures()],
-            ),
+            style: c.isClassic
+                ? Theme.of(context).textTheme.bodySmall?.copyWith(color: fg)
+                : TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: _hovering ? FontWeight.w600 : FontWeight.w500,
+                    color: fg,
+                    height: 1.2,
+                    leadingDistribution: TextLeadingDistribution.even,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
           ),
         ),
       ),

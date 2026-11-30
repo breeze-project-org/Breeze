@@ -142,7 +142,7 @@ class _ComicOperationWidgetState extends State<ComicOperationWidget> {
       icon: isCollected ? Icons.star_rounded : Icons.star_border_rounded,
       text: isCollected ? t.comicInfo.collected : t.comicInfo.collect,
       highlighted: isCollected,
-      accentColor: c.warning,
+      accentColor: c.isClassic ? const Color(0xffe6a700) : c.warning,
       enabled: true,
       onTap: _toggleLocalFavorite,
       onLongPress: _chooseLocalFavoriteFolders,
@@ -153,7 +153,7 @@ class _ComicOperationWidgetState extends State<ComicOperationWidget> {
           ? t.comicInfo.cloudCollected
           : t.comicInfo.cloudCollect,
       highlighted: isCloudCollected,
-      accentColor: c.accent,
+      accentColor: c.isClassic ? Colors.pink : c.accent,
       enabled: true,
       onTap: _toggleCloudFavorite,
     );
@@ -165,7 +165,7 @@ class _ComicOperationWidgetState extends State<ComicOperationWidget> {
               : Icons.favorite_border_rounded,
           text: t.comicInfo.likes(count: normalInfo.totalLikes),
           highlighted: isLiked,
-          accentColor: c.danger,
+          accentColor: c.isClassic ? Colors.red : c.danger,
           enabled: normalInfo.allowLike,
           onTap: _toggleCloudLike,
         ),
@@ -502,9 +502,12 @@ class _OperationCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.calm;
+    final theme = Theme.of(context);
     final accent = item.accentColor ?? c.accent;
     final background = item.highlighted
         ? accent.withValues(alpha: 0.12)
+        : c.isClassic
+        ? theme.colorScheme.surfaceContainerLowest
         : c.surface;
     final foreground = !item.enabled
         ? c.text3
@@ -512,6 +515,52 @@ class _OperationCard extends StatelessWidget {
         ? accent
         : c.text;
 
+    final content = Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Icon(item.icon, size: compact ? 17 : 19, color: foreground),
+        const SizedBox(width: 7),
+        Flexible(
+          child: Text(
+            item.text,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textHeightBehavior: kCalmTextHeightBehavior,
+            strutStyle: calmStrut(compact ? 12 : 12.5),
+            style: c.isClassic
+                ? theme.textTheme.labelLarge?.copyWith(
+                    color: foreground,
+                    fontWeight: FontWeight.w700,
+                  )
+                : TextStyle(
+                    fontSize: compact ? 12 : 12.5,
+                    color: foreground,
+                    fontWeight: FontWeight.w600,
+                    height: 1.2,
+                    leadingDistribution: TextLeadingDistribution.even,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+          ),
+        ),
+      ],
+    );
+    final padding = EdgeInsets.symmetric(
+      horizontal: compact ? 8 : 10,
+      vertical: compact ? 10 : 11,
+    );
+    if (c.isClassic) {
+      final radius = BorderRadius.circular(12);
+      return Material(
+        color: background,
+        borderRadius: radius,
+        child: InkWell(
+          onTap: item.onTap,
+          onLongPress: item.onLongPress,
+          borderRadius: radius,
+          child: Padding(padding: padding, child: content),
+        ),
+      );
+    }
     return MouseRegion(
       cursor: item.enabled
           ? SystemMouseCursors.click
@@ -523,34 +572,8 @@ class _OperationCard extends StatelessWidget {
         child: CalmCard(
           radius: 14,
           color: background,
-          padding: EdgeInsets.symmetric(
-            horizontal: compact ? 8 : 10,
-            vertical: compact ? 10 : 11,
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(item.icon, size: compact ? 17 : 19, color: foreground),
-              const SizedBox(width: 7),
-              Flexible(
-                child: Text(
-                  item.text,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textHeightBehavior: kCalmTextHeightBehavior,
-                  strutStyle: calmStrut(compact ? 12 : 12.5),
-                  style: TextStyle(
-                    fontSize: compact ? 12 : 12.5,
-                    color: foreground,
-                    fontWeight: FontWeight.w600,
-                    height: 1.2,
-                    leadingDistribution: TextLeadingDistribution.even,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
-                ),
-              ),
-            ],
-          ),
+          padding: padding,
+          child: content,
         ),
       ),
     );

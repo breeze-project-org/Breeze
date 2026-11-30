@@ -1458,19 +1458,31 @@ class _DescriptionCardState extends State<_DescriptionCard> {
   @override
   Widget build(BuildContext context) {
     final c = context.calm;
+    final theme = Theme.of(context);
+    final description = CalmExpandableText(
+      text: widget.description,
+      maxLines: 5,
+      expandLabel: t.comicInfo.expandFullText,
+      collapseLabel: t.comicInfo.collapse,
+      style: c.isClassic
+          ? theme.textTheme.bodyMedium?.copyWith(height: 1.65)
+          : TextStyle(fontSize: 12.5, color: c.text2, height: 1.65),
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const SizedBox(height: 4),
-        CalmSectionHeader(title: t.comicInfo.description),
+        if (c.isClassic)
+          Text(
+            t.comicInfo.description,
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+          )
+        else
+          CalmSectionHeader(title: t.comicInfo.description),
         const SizedBox(height: 8),
-        CalmExpandableText(
-          text: widget.description,
-          maxLines: 5,
-          expandLabel: t.comicInfo.expandFullText,
-          collapseLabel: t.comicInfo.collapse,
-          style: TextStyle(fontSize: 12.5, color: c.text2, height: 1.65),
-        ),
+        if (c.isClassic) SelectionArea(child: description) else description,
       ],
     );
   }
@@ -1497,6 +1509,30 @@ class _EpisodeHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (context.calm.isClassic) {
+      return Padding(
+        padding: const EdgeInsets.only(top: 12),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                title,
+                style: Theme.of(context).textTheme.titleLarge
+                    ?.copyWith(fontWeight: FontWeight.w800),
+              ),
+            ),
+            Tooltip(
+              message: t.bookshelf.sort,
+              child: TextButton.icon(
+                onPressed: onToggleOrder,
+                icon: Icon(icon),
+                label: Text(countText),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
     return Padding(
       padding: const EdgeInsets.only(top: 10, bottom: 6),
       child: CalmSectionHeader(

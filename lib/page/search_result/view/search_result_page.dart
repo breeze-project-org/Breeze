@@ -172,83 +172,10 @@ class _SearchResultPageState extends State<_SearchResultPage>
           ? null
           : SlideTransition(
               position: _slideAnimation,
-              child: SpeedDial(
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(18),
-                  side: BorderSide(color: c.borderStrong),
-                ),
-                buttonSize: const Size(56, 56),
-                childrenButtonSize: const Size(56, 56),
-                elevation: 3,
-                backgroundColor: c.surface,
-                foregroundColor: c.accent,
-                icon: Icons.menu_rounded,
-                activeIcon: Icons.close_rounded,
-                useRotationAnimation: true,
-                animationDuration: const Duration(milliseconds: 300),
-                spacing: 12,
-                spaceBetweenChildren: 8,
-                children: [
-                  SpeedDialChild(
-                    child: const Icon(Icons.vertical_align_top_rounded),
-                    label: t.searchResult.returnToTop,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    backgroundColor: c.surface,
-                    foregroundColor: c.text,
-                    labelBackgroundColor: c.surface,
-                    labelStyle: TextStyle(fontSize: 11.5, color: c.text),
-                    onTap: () {
-                      _scrollController.animateTo(
-                        0,
-                        duration: const Duration(milliseconds: 500),
-                        curve: Curves.easeInOut,
-                      );
-                    },
-                  ),
-                  SpeedDialChild(
-                    child: const Icon(Icons.shortcut_rounded),
-                    label: t.searchResult.jumpToPage,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    backgroundColor: c.surface,
-                    foregroundColor: c.text,
-                    labelBackgroundColor: c.surface,
-                    labelStyle: TextStyle(fontSize: 11.5, color: c.text),
-                    onTap: () async {
-                      final int? targetPage = await showNumberInputDialog(
-                        context: context,
-                        title: t.searchResult.jump,
-                        initialValue: searchEvent.page,
-                      );
-
-                      if (targetPage != null && context.mounted) {
-                        context.read<SearchBloc>().add(
-                          searchEvent.copyWith(
-                            page: targetPage,
-                            status: SearchStatus.initial,
-                          ),
-                        );
-                      }
-                    },
-                  ),
-                  // 无需插件声明，全插件可用。
-                  if (showSearchBookmark)
-                    SpeedDialChild(
-                      child: const Icon(Icons.bookmark_add_outlined),
-                      label: t.searchResult.bookmarkAdd,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      backgroundColor: c.surface,
-                      foregroundColor: c.accent,
-                      labelBackgroundColor: c.surface,
-                      labelStyle: TextStyle(fontSize: 11.5, color: c.text),
-                      onTap: _startBookmarkPick,
-                    ),
-                ],
+              child: _buildResultMenu(
+                context,
+                settingState.leftHandModeEnabled,
+                showSearchBookmark,
               ),
             ),
     );
@@ -382,6 +309,96 @@ class _SearchResultPageState extends State<_SearchResultPage>
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildResultMenu(
+    BuildContext context,
+    bool leftHanded,
+    bool showBookmark,
+  ) {
+    final c = context.calm;
+    final actions = <({String label, IconData icon, VoidCallback onTap})>[
+      (
+        label: t.searchResult.returnToTop,
+        icon: Icons.vertical_align_top_rounded,
+        onTap: () {
+          if (!_scrollController.hasClients) return;
+          _scrollController.animateTo(
+            0,
+            duration: const Duration(milliseconds: 500),
+            curve: Curves.easeInOut,
+          );
+        },
+      ),
+      (
+        label: t.searchResult.jumpToPage,
+        icon: Icons.shortcut_rounded,
+        onTap: () async {
+          final int? targetPage = await showNumberInputDialog(
+            context: context,
+            title: t.searchResult.jump,
+            initialValue: searchEvent.page,
+          );
+
+          if (targetPage != null && context.mounted) {
+            context.read<SearchBloc>().add(
+              searchEvent.copyWith(
+                page: targetPage,
+                status: SearchStatus.initial,
+              ),
+            );
+          }
+        },
+      ),
+      if (showBookmark)
+        (
+          label: t.searchResult.bookmarkAdd,
+          icon: Icons.bookmark_add_outlined,
+          onTap: _startBookmarkPick,
+        ),
+    ];
+    if (c.isClassic) {
+      return CalmSpeedDial(
+        label: t.common.more,
+        alignLeft: leftHanded,
+        actions: actions,
+      );
+    }
+    return SpeedDial(
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: BorderSide(color: c.borderStrong),
+      ),
+      buttonSize: const Size.square(56),
+      childrenButtonSize: const Size.square(56),
+      elevation: 3,
+      switchLabelPosition: leftHanded,
+      backgroundColor: c.surface,
+      foregroundColor: c.accent,
+      icon: Icons.menu_rounded,
+      activeIcon: Icons.close_rounded,
+      useRotationAnimation: true,
+      animationDuration: const Duration(milliseconds: 300),
+      spacing: 12,
+      spaceBetweenChildren: 8,
+      children: [
+        for (final action in actions)
+          SpeedDialChild(
+            child: Icon(action.icon),
+            label: action.label,
+            onTap: action.onTap,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+            ),
+            backgroundColor: c.surface,
+            foregroundColor: action.icon == Icons.bookmark_add_outlined
+                ? c.accent
+                : c.text,
+            labelBackgroundColor: c.surface,
+            labelStyle: TextStyle(fontSize: 11.5, color: c.text),
+          ),
+      ],
     );
   }
 

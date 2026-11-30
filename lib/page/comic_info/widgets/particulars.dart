@@ -250,13 +250,16 @@ class _InfoColumnState extends State<_InfoColumn> {
       (cubit) => cubit.state.pluginName(_normalizePluginId(widget.from)),
     );
     final c = context.calm;
-    final titleStyle = TextStyle(
-      fontSize: 19,
-      fontWeight: FontWeight.w600,
-      height: 1.25,
-      letterSpacing: -0.2,
-      color: c.text,
-    );
+    final titleStyle = c.isClassic
+        ? Theme.of(context).textTheme.headlineSmall
+              ?.copyWith(fontWeight: FontWeight.w800, height: 1.15)
+        : TextStyle(
+            fontSize: 19,
+            fontWeight: FontWeight.w600,
+            height: 1.25,
+            letterSpacing: -0.2,
+            color: c.text,
+          );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -315,6 +318,49 @@ class _ContinueReadingBanner extends StatelessWidget {
           return const SizedBox.shrink();
         }
         final c = context.calm;
+        if (c.isClassic) {
+          final theme = Theme.of(context);
+          final accent = theme.colorScheme.primary;
+          return Padding(
+            padding: const EdgeInsets.only(top: 14),
+            child: Material(
+              color: accent.withValues(alpha: .10),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+                side: BorderSide(color: accent.withValues(alpha: .30)),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: ListTile(
+                onTap: onContinueRead,
+                leading: Icon(Icons.history_rounded, color: accent),
+                title: Text(
+                  t.comicInfo.readHistory,
+                  style: theme.textTheme.labelMedium?.copyWith(color: accent),
+                ),
+                subtitle: Text(
+                  stringSelectDate,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                trailing: onContinueRead == null
+                    ? null
+                    : Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            t.comicInfo.continueRead,
+                            style: theme.textTheme.labelLarge?.copyWith(
+                              color: accent,
+                            ),
+                          ),
+                          Icon(Icons.play_arrow_rounded, color: accent),
+                        ],
+                      ),
+              ),
+            ),
+          );
+        }
         return Padding(
           padding: const EdgeInsets.only(top: 14),
           child: MouseRegion(
@@ -429,11 +475,18 @@ class _MetaPill extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.calm;
     final pill = Container(
-      constraints: const BoxConstraints(minHeight: 26),
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      constraints: BoxConstraints(minHeight: c.isClassic ? 38 : 26),
+      padding: c.isClassic
+          ? const EdgeInsets.symmetric(horizontal: 12, vertical: 9)
+          : const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: c.surface2,
-        borderRadius: BorderRadius.circular(999),
+        color: c.isClassic
+            ? Theme.of(context).colorScheme.surfaceContainerLow
+            : c.surface2,
+        borderRadius: BorderRadius.circular(c.isClassic ? 12 : 999),
+        border: c.isClassic
+            ? Border.all(color: c.border.withValues(alpha: .32))
+            : null,
       ),
       child: Center(
         widthFactor: 1.0,
@@ -444,14 +497,17 @@ class _MetaPill extends StatelessWidget {
           softWrap: true,
           textHeightBehavior: kCalmTextHeightBehavior,
           strutStyle: calmStrut(11.5),
-          style: TextStyle(
-            fontSize: 11.5,
-            fontWeight: FontWeight.w500,
-            color: c.text2,
-            height: 1.2,
-            leadingDistribution: TextLeadingDistribution.even,
-            fontFeatures: const [FontFeature.tabularFigures()],
-          ),
+          style: c.isClassic
+              ? Theme.of(context).textTheme.bodySmall
+                    ?.copyWith(fontWeight: FontWeight.w600)
+              : TextStyle(
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w500,
+                  color: c.text2,
+                  height: 1.2,
+                  leadingDistribution: TextLeadingDistribution.even,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
         ),
       ),
     );
@@ -482,10 +538,15 @@ class _InfoPill extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.calm;
     return Container(
-      height: 24,
+      constraints: const BoxConstraints(minHeight: 24),
       padding: const EdgeInsets.symmetric(horizontal: 9),
       decoration: BoxDecoration(
-        color: c.surface2,
+        color: c.isClassic
+            ? Theme.of(context).colorScheme.surfaceContainerLow
+            : c.surface2,
+        border: c.isClassic
+            ? Border.all(color: c.border.withValues(alpha: .32))
+            : null,
         borderRadius: BorderRadius.circular(999),
       ),
       child: Row(
@@ -494,19 +555,21 @@ class _InfoPill extends StatelessWidget {
         children: [
           Icon(icon, size: 12, color: c.text3),
           const SizedBox(width: 5),
-          Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            textHeightBehavior: kCalmTextHeightBehavior,
-            strutStyle: calmStrut(11),
-            style: TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w500,
-              color: c.text2,
-              height: 1.2,
-              leadingDistribution: TextLeadingDistribution.even,
-              fontFeatures: const [FontFeature.tabularFigures()],
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textHeightBehavior: kCalmTextHeightBehavior,
+              strutStyle: calmStrut(11),
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w500,
+                color: c.text2,
+                height: 1.2,
+                leadingDistribution: TextLeadingDistribution.even,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
             ),
           ),
         ],
