@@ -164,7 +164,7 @@ class _BookmarkFilterBody extends StatelessWidget {
     final sortedSources = draft.availableSources.toList()
       ..sort((a, b) => draft.nameOf(a).compareTo(draft.nameOf(b)));
 
-    return Column(
+    final filters = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -254,6 +254,7 @@ class _BookmarkFilterBody extends StatelessWidget {
         ),
       ],
     );
+    return c.isClassic ? SingleChildScrollView(child: filters) : filters;
   }
 }
 
