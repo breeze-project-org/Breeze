@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:zephyr/i18n/strings.g.dart';
 import 'package:zephyr/page/plugin_store/models/cloud_plugin_item.dart';
+import 'package:zephyr/page/plugin_store/widgets/plugin_store_button.dart';
 import 'package:zephyr/plugin/plugin_registry_service.dart';
 import 'package:zephyr/ui/ui.dart';
 import 'package:zephyr/widgets/plugin_icon.dart';
@@ -114,7 +115,9 @@ class CloudPluginCard extends StatelessWidget {
             runSpacing: 6,
             children: [
               CalmBadge(
-                label: _shortenBadgeLabel('${t.plugin.repo}: ${item.repo}'),
+                label: c.isClassic
+                    ? '${t.plugin.repo}: ${item.repo}'
+                    : _shortenBadgeLabel('${t.plugin.repo}: ${item.repo}'),
                 tone: CalmBadgeTone.neutral,
               ),
               if (creatorText.isNotEmpty)
@@ -126,15 +129,17 @@ class CloudPluginCard extends StatelessWidget {
           ),
           const SizedBox(height: 9),
           Align(
-            alignment: Alignment.centerRight,
+            alignment: c.isClassic
+                ? AlignmentDirectional.centerStart
+                : AlignmentDirectional.centerEnd,
             child: Wrap(
-              alignment: WrapAlignment.end,
+              alignment: c.isClassic ? WrapAlignment.start : WrapAlignment.end,
               crossAxisAlignment: WrapCrossAlignment.center,
               spacing: 8,
               runSpacing: 8,
               children: [
                 if (manifest.home.trim().isNotEmpty)
-                  CalmButton(
+                  PluginStoreButton(
                     label: t.plugin.homepage,
                     icon: Icons.open_in_new_rounded,
                     size: CalmButtonSize.xs,
@@ -144,7 +149,7 @@ class CloudPluginCard extends StatelessWidget {
                         : () => onOpenHome(manifest.home.trim()),
                   ),
                 if (item.githubRepositoryUrl.isNotEmpty)
-                  CalmButton(
+                  PluginStoreButton(
                     label: t.plugin.githubRepo,
                     icon: Icons.code_rounded,
                     size: CalmButtonSize.xs,
@@ -153,7 +158,7 @@ class CloudPluginCard extends StatelessWidget {
                         ? null
                         : () => onOpenHome(item.githubRepositoryUrl),
                   ),
-                CalmButton(
+                PluginStoreButton(
                   label: isInstalled
                       ? t.plugin.downloadUpdate
                       : t.plugin.download,

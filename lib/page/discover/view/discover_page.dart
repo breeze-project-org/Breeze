@@ -70,6 +70,7 @@ class _DiscoverView extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 4),
               child: CalmSectionHeader(
                 title: t.discover.pluginManagement,
+                classicIcon: Icons.extension_outlined,
                 countText: plugins.isEmpty ? null : '${plugins.length}',
               ),
             ),
@@ -129,6 +130,15 @@ class _DiscoverView extends StatelessWidget {
 
   Widget _buildPluginStoreButton(BuildContext context) {
     final c = context.calm;
+    if (c.isClassic) {
+      return ListTile(
+        leading: const Icon(Icons.storefront_outlined),
+        title: Text(t.discover.pluginStore),
+        subtitle: Text(t.discover.browseInstall),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => context.pushRoute(const PluginStoreRoute()),
+      );
+    }
     return CalmCard(
       padding: EdgeInsets.zero,
       radius: 16,

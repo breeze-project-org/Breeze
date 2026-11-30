@@ -5,6 +5,7 @@ import 'package:zephyr/i18n/strings.g.dart';
 import 'package:zephyr/main.dart';
 import 'package:zephyr/page/plugin_store/cubit/plugin_store_cubit.dart';
 import 'package:zephyr/page/plugin_store/widgets/cloud_plugin_card.dart';
+import 'package:zephyr/page/plugin_store/widgets/plugin_store_button.dart';
 import 'package:zephyr/page/plugin_store/widgets/plugin_store_status_banner.dart';
 import 'package:zephyr/plugin/utils/plugin_local_file_picker.dart';
 import 'package:zephyr/ui/ui.dart';
@@ -57,16 +58,17 @@ class _PluginStorePageContentState extends State<PluginStorePageContent> {
       builder: (context, state) {
         return CalmPageScaffold(
           title: t.plugin.store,
-          maxContentWidth: 840,
+          maxContentWidth: context.calm.isClassic ? 800 : 840,
           avoidBottomInset: false,
           actions: [
-            CalmIconButton(
-              icon: Icons.refresh_rounded,
-              tooltip: t.common.refresh,
-              onPressed: state.cloudLoading
-                  ? null
-                  : context.read<PluginStoreCubit>().loadCloudPlugins,
-            ),
+            if (!context.calm.isClassic)
+              CalmIconButton(
+                icon: Icons.refresh_rounded,
+                tooltip: t.common.refresh,
+                onPressed: state.cloudLoading
+                    ? null
+                    : context.read<PluginStoreCubit>().loadCloudPlugins,
+              ),
           ],
           body: ListView(
             padding: EdgeInsets.fromLTRB(
@@ -76,12 +78,32 @@ class _PluginStorePageContentState extends State<PluginStorePageContent> {
               32 + MediaQuery.paddingOf(context).bottom,
             ),
             children: [
-              CalmTextField(
-                controller: _searchController,
-                prefixIcon: Icons.search_rounded,
-                hintText: t.plugin.searchHint,
-                onChanged: (_) => setState(() {}),
-              ),
+              if (context.calm.isClassic)
+                TextField(
+                  controller: _searchController,
+                  enabled: !state.installing,
+                  decoration: InputDecoration(
+                    hintText: t.plugin.searchHint,
+                    prefixIcon: const Icon(Icons.search),
+                    filled: true,
+                    fillColor: Theme.of(context)
+                        .colorScheme
+                        .surfaceContainerHighest
+                        .withValues(alpha: 0.3),
+                    border: OutlineInputBorder(
+                      borderSide: BorderSide.none,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    isDense: true,
+                  ),
+                )
+              else
+                CalmTextField(
+                  controller: _searchController,
+                  prefixIcon: Icons.search_rounded,
+                  hintText: t.plugin.searchHint,
+                  onChanged: (_) => setState(() {}),
+                ),
               const SizedBox(height: 12),
               _buildInstallButtons(state.installing),
               const SizedBox(height: 18),
@@ -98,14 +120,14 @@ class _PluginStorePageContentState extends State<PluginStorePageContent> {
       spacing: 8,
       runSpacing: 8,
       children: [
-        CalmButton(
+        PluginStoreButton(
           label: t.plugin.localInstall,
           icon: Icons.folder_open_outlined,
           variant: CalmButtonVariant.tonal,
           size: CalmButtonSize.sm,
           onPressed: installing ? null : _installFromLocal,
         ),
-        CalmButton(
+        PluginStoreButton(
           label: t.plugin.networkInstall,
           icon: Icons.language_rounded,
           variant: CalmButtonVariant.secondary,
@@ -141,6 +163,7 @@ class _PluginStorePageContentState extends State<PluginStorePageContent> {
         ],
         CalmSectionHeader(
           title: t.plugin.cloudPlugins,
+          classicIcon: Icons.cloud_outlined,
           countText: hasData ? '${displayPlugins.length}' : null,
           trailing: state.cloudLoading
               ? const CalmLoading(size: 14)

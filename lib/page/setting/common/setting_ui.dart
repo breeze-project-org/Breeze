@@ -69,13 +69,34 @@ Widget settingTileIcon(IconData icon) {
 
 /// 设置分组标题（轻盈分组头，替代旧的主色小标题）。
 ///
-/// [icon] 仅为兼容旧调用保留：[CalmSectionHeader] 自带主色圆条标记，
-/// 再额外画一个图标会让分组头变重，因此这里统一以圆条为准。
+/// 经典模式使用带图标的主色小标题。
 Widget settingSectionTitle(
   BuildContext context,
   String title, {
   IconData? icon,
 }) {
+  if (context.calm.isClassic) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 24, 20, 8),
+      child: Row(
+        children: [
+          if (icon != null) ...[
+            Icon(icon, size: 18, color: Theme.of(context).colorScheme.primary),
+            const SizedBox(width: 8),
+          ],
+          Text(
+            title,
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: Theme.of(context).colorScheme.primary,
+              letterSpacing: 0.5,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
   return Padding(
     padding: const EdgeInsets.fromLTRB(4, 18, 4, 8),
     child: CalmSectionHeader(title: title),
@@ -111,28 +132,33 @@ Widget settingCategoryTile({
 /// 用于替代旧代码里零散的裸 `ListTile` + 全宽硬 `Divider`，避免卡片盒子套盒子。
 Widget settingCardGroup(
   List<Widget> children, {
+  bool classicDividers = true,
   double dividerIndent = 12,
   EdgeInsetsGeometry padding = EdgeInsets.zero,
 }) {
-  final rows = <Widget>[];
-  for (var i = 0; i < children.length; i++) {
-    rows.add(children[i]);
-    if (i != children.length - 1) {
-      rows.add(
-        Padding(
-          padding: EdgeInsets.symmetric(horizontal: dividerIndent),
-          child: const CalmDivider(),
-        ),
+  return Builder(
+    builder: (context) {
+      final classic = context.calm.isClassic;
+      final divider = classic
+          ? const Divider(height: 1, thickness: 0.3)
+          : Padding(
+              padding: EdgeInsets.symmetric(horizontal: dividerIndent),
+              child: const CalmDivider(),
+            );
+      final list = Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final (index, child) in children.indexed) ...[
+            if (index > 0 && (!classic || classicDividers)) divider,
+            child,
+          ],
+        ],
       );
-    }
-  }
-  return CalmCard(
-    padding: padding,
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: rows,
-    ),
+      return classic
+          ? Padding(padding: padding, child: list)
+          : CalmCard(padding: padding, child: list);
+    },
   );
 }
 

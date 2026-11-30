@@ -65,113 +65,125 @@ class _GlobalSettingPageState extends State<GlobalSettingPage> {
   Widget build(BuildContext context) {
     final state = context.watch<GlobalSettingCubit>().state;
 
+    final classic = context.calm.isClassic;
+    final appearance = settingCategoryTile(
+      icon: Icons.palette_outlined,
+      title: t.settings.appearance,
+      subtitle: '${_languageLabel(state)} · ${_themeLabel(state.themeMode)}',
+      onTap: () => _openSubPage(const AppearanceSettingRoute()),
+    );
+    final reader = settingCategoryTile(
+      icon: Icons.menu_book_outlined,
+      title: t.reader.settings,
+      subtitle: '${t.reader.readingMode} · ${t.reader.doubleTapAction}',
+      onTap: () => showReaderSettingsSheet(context),
+    );
+    final upscale = settingCategoryTile(
+      icon: Icons.auto_fix_high_outlined,
+      title: t.settings.realSr,
+      subtitle: '${t.realSr.autoUpscale} · ${t.realSr.modelManagementSection}',
+      onTap: () => _openSubPage(const RealSrSettingRoute()),
+    );
+    final eink = settingCategoryTile(
+      icon: Icons.tablet_mac_outlined,
+      title: t.settings.eink,
+      subtitle: state.eInkSetting.enabled
+          ? '${t.settings.einkEnabled} · ${state.eInkSetting.refreshMode.label}'
+          : t.settings.einkSubtitle,
+      onTap: () => _openSubPage(const EInkSettingRoute()),
+    );
+    final bookshelf = settingCategoryTile(
+      icon: Icons.collections_bookmark_outlined,
+      title: t.settings.bookshelf,
+      subtitle: t.settings.bookshelfSubtitle,
+      onTap: () => _openSubPage(const BookshelfSettingRoute()),
+    );
+    final behavior = settingCategoryTile(
+      icon: Icons.settings_outlined,
+      title: t.settings.appBehavior,
+      subtitle: '${t.settings.splashPage} · ${t.settings.appLock}',
+      onTap: () => _openSubPage(const AppBehaviorSettingRoute()),
+    );
+    final network = settingCategoryTile(
+      icon: Icons.tune_outlined,
+      title: t.settings.contentAndNetwork,
+      subtitle: '${t.settings.maskedKeywords} · ${t.settings.proxy}',
+      onTap: () => _openSubPage(const ContentNetworkSettingRoute()),
+    );
+    final storage = settingCategoryTile(
+      icon: Icons.storage_outlined,
+      title: t.settings.storage,
+      subtitle: '${t.settings.cache} · ${t.settings.dataBackup}',
+      onTap: () => _openSubPage(const StorageSettingRoute()),
+    );
+    final debug = settingCategoryTile(
+      icon: Icons.bug_report_outlined,
+      title: t.settings.debug,
+      subtitle: '${t.settings.logAddress} · ${t.settings.memoryDebug}',
+      onTap: () => _openSubPage(const DebugSettingRoute()),
+    );
+
     return SettingPageShell(
       title: t.settings.globalTitle,
-      child: ListView(
-        padding: kSettingPagePadding,
-        children: [
-          FutureBuilder<bool>(
-            future: _realSrAvailable,
-            builder: (context, snapshot) {
-              final realSrAvailable = snapshot.data == true;
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  settingSectionTitle(
-                    context,
-                    t.settings.sectionDisplayAndReading,
-                    icon: Icons.palette_outlined,
-                  ),
-                  _categoryCard([
-                    settingCategoryTile(
-                      icon: Icons.palette_outlined,
-                      title: t.settings.appearance,
-                      subtitle:
-                          '${_languageLabel(state)} · ${_themeLabel(state.themeMode)}',
-                      onTap: () => _openSubPage(const AppearanceSettingRoute()),
-                    ),
-                    settingCategoryTile(
-                      icon: Icons.menu_book_outlined,
-                      title: t.reader.settings,
-                      subtitle:
-                          '${t.reader.readingMode} · ${t.reader.doubleTapAction}',
-                      onTap: () => showReaderSettingsSheet(context),
-                    ),
-                    if (realSrAvailable)
-                      settingCategoryTile(
-                        icon: Icons.auto_fix_high_outlined,
-                        title: t.settings.realSr,
-                        subtitle:
-                            '${t.realSr.autoUpscale} · ${t.realSr.modelManagementSection}',
-                        onTap: () => _openSubPage(const RealSrSettingRoute()),
-                      ),
-                    settingCategoryTile(
-                      icon: Icons.tablet_mac_outlined,
-                      title: t.settings.eink,
-                      subtitle: state.eInkSetting.enabled
-                          ? '${t.settings.einkEnabled} · ${state.eInkSetting.refreshMode.label}'
-                          : t.settings.einkSubtitle,
-                      onTap: () => _openSubPage(const EInkSettingRoute()),
-                    ),
-                  ]),
-                ],
-              );
-            },
-          ),
-          settingSectionTitle(
-            context,
-            t.settings.sectionGeneralAndNetwork,
-            icon: Icons.tune_outlined,
-          ),
-          _categoryCard([
-            settingCategoryTile(
-              icon: Icons.collections_bookmark_outlined,
-              title: t.settings.bookshelf,
-              subtitle: t.settings.bookshelfSubtitle,
-              onTap: () => _openSubPage(const BookshelfSettingRoute()),
-            ),
-            settingCategoryTile(
-              icon: Icons.settings_outlined,
-              title: t.settings.appBehavior,
-              subtitle: '${t.settings.splashPage} · ${t.settings.appLock}',
-              onTap: () => _openSubPage(const AppBehaviorSettingRoute()),
-            ),
-            settingCategoryTile(
-              icon: Icons.tune_outlined,
-              title: t.settings.contentAndNetwork,
-              subtitle: '${t.settings.maskedKeywords} · ${t.settings.proxy}',
-              onTap: () => _openSubPage(const ContentNetworkSettingRoute()),
-            ),
-          ]),
-          settingSectionTitle(
-            context,
-            t.settings.sectionDataAndStorage,
-            icon: Icons.storage_outlined,
-          ),
-          _categoryCard([
-            settingCategoryTile(
-              icon: Icons.storage_outlined,
-              title: t.settings.storage,
-              subtitle: '${t.settings.cache} · ${t.settings.dataBackup}',
-              onTap: () => _openSubPage(const StorageSettingRoute()),
-            ),
-          ]),
-          settingSectionTitle(
-            context,
-            t.settings.sectionAdvanced,
-            icon: Icons.bug_report_outlined,
-          ),
-          _categoryCard([
-            settingCategoryTile(
-              icon: Icons.bug_report_outlined,
-              title: t.settings.debug,
-              subtitle: '${t.settings.logAddress} · ${t.settings.memoryDebug}',
-              onTap: () => _openSubPage(const DebugSettingRoute()),
-            ),
-          ]),
-          const SizedBox(height: 32),
-        ],
+      child: FutureBuilder<bool>(
+        future: _realSrAvailable,
+        builder: (context, snapshot) {
+          final supportsUpscale = snapshot.data == true;
+          if (classic) {
+            final entries = [
+              appearance,
+              reader,
+              network,
+              behavior,
+              eink,
+              bookshelf,
+              storage,
+              if (supportsUpscale) upscale,
+              debug,
+            ];
+            return ListView.separated(
+              itemCount: entries.length,
+              itemBuilder: (_, index) => entries[index],
+              separatorBuilder: (_, _) =>
+                  const Divider(height: 1, thickness: 0.3),
+            );
+          }
+          return ListView(
+            padding: kSettingPagePadding,
+            children: [
+              settingSectionTitle(
+                context,
+                t.settings.sectionDisplayAndReading,
+                icon: Icons.palette_outlined,
+              ),
+              _categoryCard([
+                appearance,
+                reader,
+                if (supportsUpscale) upscale,
+                eink,
+              ]),
+              settingSectionTitle(
+                context,
+                t.settings.sectionGeneralAndNetwork,
+                icon: Icons.tune_outlined,
+              ),
+              _categoryCard([bookshelf, behavior, network]),
+              settingSectionTitle(
+                context,
+                t.settings.sectionDataAndStorage,
+                icon: Icons.storage_outlined,
+              ),
+              _categoryCard([storage]),
+              settingSectionTitle(
+                context,
+                t.settings.sectionAdvanced,
+                icon: Icons.bug_report_outlined,
+              ),
+              _categoryCard([debug]),
+              const SizedBox(height: 32),
+            ],
+          );
+        },
       ),
     );
   }

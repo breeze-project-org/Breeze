@@ -17,7 +17,9 @@ class MorePage extends StatelessWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 768),
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 20, 16, 24),
+              padding: context.calm.isClassic
+                  ? const EdgeInsets.symmetric(vertical: 24)
+                  : const EdgeInsets.fromLTRB(16, 20, 16, 24),
               children: [
                 _buildHeader(context),
                 const SizedBox(height: 6),
@@ -38,14 +40,14 @@ class MorePage extends StatelessWidget {
         Container(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(24),
-            boxShadow: c.shadowMd,
+            boxShadow: c.isClassic ? null : c.shadowMd,
           ),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(24),
             child: Image.asset(
               'asset/image/app-icon.png',
-              width: 76,
-              height: 76,
+              width: c.isClassic ? 88 : 76,
+              height: c.isClassic ? 88 : 76,
             ),
           ),
         ),
@@ -53,14 +55,17 @@ class MorePage extends StatelessWidget {
         Text(
           'Breeze',
           textHeightBehavior: kCalmTextHeightBehavior,
-          strutStyle: calmStrut(20),
-          style: TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.w700,
-            color: c.text,
-            height: 1.2,
-            leadingDistribution: TextLeadingDistribution.even,
-          ),
+          strutStyle: c.isClassic ? null : calmStrut(20),
+          style: c.isClassic
+              ? Theme.of(context).textTheme.headlineSmall
+                    ?.copyWith(fontWeight: FontWeight.bold)
+              : TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w700,
+                  color: c.text,
+                  height: 1.2,
+                  leadingDistribution: TextLeadingDistribution.even,
+                ),
         ),
         const SizedBox(height: 14),
       ],

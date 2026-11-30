@@ -319,13 +319,15 @@ class PluginCard extends StatelessWidget {
                 width: double.infinity,
                 padding: const EdgeInsets.fromLTRB(12, 9, 12, 10),
                 decoration: BoxDecoration(
-                  color: trayBg,
-                  border: Border(
-                    top: BorderSide(
-                      color: c.border.withValues(alpha: c.border.a * 0.8),
-                      width: 1,
-                    ),
-                  ),
+                  color: c.isClassic ? Colors.transparent : trayBg,
+                  border: c.isClassic
+                      ? null
+                      : Border(
+                          top: BorderSide(
+                            color: c.border.withValues(alpha: c.border.a * 0.8),
+                            width: 1,
+                          ),
+                        ),
                 ),
                 child: _buildFunctionButtons(context, rawFunctions),
               ),
@@ -350,6 +352,13 @@ class PluginCard extends StatelessWidget {
         };
       }
       final enabled = action.isNotEmpty;
+      if (context.calm.isClassic) {
+        return ActionChip(
+          label: Text(text.let(convertChineseForDisplay)),
+          onPressed: enabled ? () => onAction(action) : null,
+          visualDensity: VisualDensity.compact,
+        );
+      }
       return _PluginFunctionKeycap(
         label: text.let(convertChineseForDisplay),
         onTap: enabled ? () => onAction(action) : null,

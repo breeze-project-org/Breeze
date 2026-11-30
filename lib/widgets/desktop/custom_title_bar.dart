@@ -81,7 +81,9 @@ class _CustomTitleBarState extends State<CustomTitleBar> {
       height: 40,
       decoration: BoxDecoration(
         color: c.bg,
-        border: Border(bottom: BorderSide(color: c.border)),
+        border: c.isClassic
+            ? null
+            : Border(bottom: BorderSide(color: c.border)),
       ),
       child: Row(
         children: [
@@ -113,6 +115,7 @@ class _CustomTitleBarState extends State<CustomTitleBar> {
                         fontSize: 12.5,
                         fontWeight: FontWeight.w500,
                         color: titleColor,
+                        decoration: TextDecoration.none,
                         height: 1.2,
                         leadingDistribution: TextLeadingDistribution.even,
                       ),
@@ -130,6 +133,7 @@ class _CustomTitleBarState extends State<CustomTitleBar> {
                         fontSize: 12.5, // macOS 标题通常更小更精致
                         fontWeight: FontWeight.w500,
                         color: titleColor,
+                        decoration: TextDecoration.none,
                         height: 1.2,
                         leadingDistribution: TextLeadingDistribution.even,
                       ),

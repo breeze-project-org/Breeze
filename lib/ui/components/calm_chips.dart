@@ -54,17 +54,21 @@ class CalmBadge extends StatelessWidget {
             Icon(icon, size: 11.5, color: fg),
             const SizedBox(width: 4),
           ],
-          Text(
-            label,
-            textHeightBehavior: kCalmTextHeightBehavior,
-            strutStyle: calmStrut(10.5),
-            style: TextStyle(
-              fontSize: 10.5,
-              fontWeight: FontWeight.w600,
-              color: fg,
-              height: 1.2,
-              leadingDistribution: TextLeadingDistribution.even,
-              fontFeatures: const [FontFeature.tabularFigures()],
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textHeightBehavior: kCalmTextHeightBehavior,
+              strutStyle: calmStrut(10.5),
+              style: TextStyle(
+                fontSize: 10.5,
+                fontWeight: FontWeight.w600,
+                color: fg,
+                height: 1.2,
+                leadingDistribution: TextLeadingDistribution.even,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
             ),
           ),
         ],

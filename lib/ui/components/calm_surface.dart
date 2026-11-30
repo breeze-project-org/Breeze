@@ -20,8 +20,8 @@ class CalmCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.calm;
     if (c.isClassic) {
-      return Card(
-        color: color,
+      return Card.outlined(
+        color: color ?? Theme.of(context).colorScheme.surface,
         margin: EdgeInsets.zero,
         child: Padding(padding: padding, child: child),
       );
@@ -44,6 +44,7 @@ class CalmSectionHeader extends StatelessWidget {
     super.key,
     required this.title,
     this.countText,
+    this.classicIcon,
     this.actionLabel,
     this.onActionTap,
     this.accentColor,
@@ -52,6 +53,7 @@ class CalmSectionHeader extends StatelessWidget {
 
   final String title;
   final String? countText;
+  final IconData? classicIcon;
   final String? actionLabel;
   final VoidCallback? onActionTap;
   final Color? accentColor;
@@ -65,15 +67,18 @@ class CalmSectionHeader extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Container(
-          width: 4,
-          height: 15,
-          decoration: BoxDecoration(
-            color: accentColor ?? c.accent,
-            borderRadius: BorderRadius.circular(999),
+        if (c.isClassic && classicIcon != null)
+          Icon(classicIcon, size: 20)
+        else if (!c.isClassic)
+          Container(
+            width: 4,
+            height: 15,
+            decoration: BoxDecoration(
+              color: accentColor ?? c.accent,
+              borderRadius: BorderRadius.circular(999),
+            ),
           ),
-        ),
-        const SizedBox(width: 8),
+        if (!c.isClassic || classicIcon != null) const SizedBox(width: 8),
         Expanded(
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.baseline,

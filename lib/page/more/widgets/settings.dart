@@ -64,7 +64,8 @@ class SettingsWidget extends StatelessWidget {
             title: t.settings.globalTitle,
             onTap: () => context.pushRoute(GlobalSettingRoute()),
           ),
-        ]),
+        ], classicDividers: false),
+        if (context.calm.isClassic) const Divider(height: 1, thickness: 0.3),
         settingSectionTitle(context, t.more.others, icon: Icons.more_horiz),
         settingCardGroup([
           // 检测到可用更新时在「更新日志」条目挂 NEW 徽标；只做提示，不额外发通知。
@@ -84,7 +85,7 @@ class SettingsWidget extends StatelessWidget {
             title: t.about.title,
             onTap: () => context.pushRoute(AboutRoute()),
           ),
-        ]),
+        ], classicDividers: false),
       ],
     );
   }
