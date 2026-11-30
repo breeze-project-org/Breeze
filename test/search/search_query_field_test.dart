@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zephyr/i18n/strings.g.dart';
 import 'package:zephyr/page/search/widget/search_input_dialog.dart';
+import 'package:zephyr/ui/ui.dart';
 
 /// SearchQueryField：多行展示 + 回车即搜。
 ///
@@ -12,6 +13,44 @@ import 'package:zephyr/page/search/widget/search_input_dialog.dart';
 /// didChangeDependencies 对无 RouterScope 的裸 pump 做了容错，
 /// 所以这里不需要搭整页路由，直接 pump 输入框即可。
 void main() {
+  testWidgets('经典搜索框展开时沿用灰底，回车提交当前输入', (tester) async {
+    final colors = ColorScheme.fromSeed(seedColor: Colors.blue);
+    String? submitted;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: CalmTheme.classic(
+          scheme: colors,
+          textThemeTransform: (text) => text,
+        ),
+        home: Scaffold(
+          body: SearchQueryField(
+            query: '',
+            autoExpand: true,
+            onSubmitted: (value) => submitted = value,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final field = find.byType(TextField);
+    final surfaces = tester.widgetList<Material>(
+      find.ancestor(of: field, matching: find.byType(Material)),
+    );
+    expect(
+      surfaces.any(
+        (surface) =>
+            surface.color == colors.surfaceContainerHighest &&
+            surface.shape is RoundedRectangleBorder &&
+            (surface.shape! as RoundedRectangleBorder).side == BorderSide.none,
+      ),
+      isTrue,
+    );
+    await tester.enterText(field, 'Komiic');
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await tester.pump();
+    expect(submitted, 'Komiic');
+  });
+
   testWidgets('shows multiple lines and submits on search action', (
     tester,
   ) async {
