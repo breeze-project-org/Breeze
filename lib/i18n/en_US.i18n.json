@@ -122,6 +122,7 @@
     "languageEnUs": "English (en_US)",
     "languageChangedRestartHint": "Language setting saved. Restart the app for changes to fully take effect.",
     "classicInterface": "Classic interface",
+    "classicInterfaceSubtitle": "Use the earlier page layouts and control styles",
     "dynamicColor": "Dynamic color",
     "dynamicColorSubtitle": "Extract primary color from content automatically",
     "fontSettings": "Font settings",

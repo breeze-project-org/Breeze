@@ -464,6 +464,9 @@ class Translations$settings$zh_CN {
 	/// zh-CN: '经典界面'
 	String get classicInterface => '经典界面';
 
+	/// zh-CN: '使用旧版的页面布局和控件样式'
+	String get classicInterfaceSubtitle => '使用旧版的页面布局和控件样式';
+
 	/// zh-CN: '动态取色'
 	String get dynamicColor => '动态取色';
 
@@ -4636,6 +4639,7 @@ extension on Translations {
 			'settings.languageEnUs' => 'English (en_US)',
 			'settings.languageChangedRestartHint' => '语言设置已保存，重启应用后全部生效',
 			'settings.classicInterface' => '经典界面',
+			'settings.classicInterfaceSubtitle' => '使用旧版的页面布局和控件样式',
 			'settings.dynamicColor' => '动态取色',
 			'settings.dynamicColorSubtitle' => '开启后自动提取内容主色',
 			'settings.fontSettings' => '字体设置',
@@ -5034,9 +5038,9 @@ extension on Translations {
 			'comicEdit.deletedCount' => ({required Object count}) => '已删除 ${count} 张图片',
 			'comicEdit.selectAll' => '全选',
 			'comicEdit.clearSelection' => '取消选择',
-			'comicEdit.reorderHint' => '长按拖动排序',
 			_ => null,
 		} ?? switch (path) {
+			'comicEdit.reorderHint' => '长按拖动排序',
 			'comicEdit.saveSuccess' => '已保存',
 			'comicEdit.coverUpdated' => '封面已更新',
 			'comicEdit.chapterAdded' => '章节已新增',
@@ -5548,9 +5552,9 @@ extension on Translations {
 			'realSr.modeEfficiency' => '效率优先',
 			'realSr.modeQuality' => '质量优先',
 			'realSr.noiseConservative' => '保守',
-			'realSr.noise0' => '无降噪',
 			_ => null,
 		} ?? switch (path) {
+			'realSr.noise0' => '无降噪',
 			'realSr.noise1' => '降噪 1',
 			'realSr.noise2' => '降噪 2',
 			'realSr.noise3' => '降噪 3',

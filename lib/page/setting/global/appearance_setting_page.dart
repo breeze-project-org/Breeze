@@ -38,6 +38,7 @@ class AppearanceSettingPage extends StatelessWidget {
             settingSwitchTile(
               icon: Icons.dashboard_outlined,
               title: t.settings.classicInterface,
+              subtitle: t.settings.classicInterfaceSubtitle,
               value: state.classicInterface,
               onChanged: (value) => cubit.updateState(
                 (current) => current.copyWith(classicInterface: value),

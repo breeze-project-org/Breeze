@@ -122,6 +122,7 @@
     "languageEnUs": "English (en_US)",
     "languageChangedRestartHint": "语言设置已保存，重启应用后全部生效",
     "classicInterface": "经典界面",
+    "classicInterfaceSubtitle": "使用旧版的页面布局和控件样式",
     "dynamicColor": "动态取色",
     "dynamicColorSubtitle": "开启后自动提取内容主色",
     "fontSettings": "字体设置",

@@ -134,47 +134,59 @@ class _ReaderSettingsCard extends StatelessWidget {
         source.trim().isNotEmpty && comicId.trim().isNotEmpty;
     final tabLength = perComicAvailable ? 4 : 3;
 
-    return Container(
-      decoration: BoxDecoration(
-        color: c.surface,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: c.border),
-        boxShadow: c.shadowMd,
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: DefaultTabController(
-        length: tabLength,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _ReaderSettingsHeader(showPerComicTab: perComicAvailable),
-            Expanded(
-              child: TabBarView(
-                children: [
-                  _ReaderSettingsReadTab(
+    final content = DefaultTabController(
+      length: tabLength,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _ReaderSettingsHeader(showPerComicTab: perComicAvailable),
+          Expanded(
+            child: TabBarView(
+              children: [
+                _ReaderSettingsReadTab(
+                  changePageIndex: changePageIndex,
+                  onLandscapeChanged: onLandscapeChanged,
+                  onDoublePageModeChanged: onDoublePageModeChanged,
+                  source: source,
+                  comicId: comicId,
+                ),
+                _ReaderSettingsGestureTab(isAndroidPhone: isAndroidPhone),
+                const _ReaderSettingsInfoTab(),
+                if (perComicAvailable)
+                  _ReaderSettingsPerComicTab(
                     changePageIndex: changePageIndex,
                     onLandscapeChanged: onLandscapeChanged,
                     onDoublePageModeChanged: onDoublePageModeChanged,
                     source: source,
                     comicId: comicId,
+                    isAndroidPhone: isAndroidPhone,
                   ),
-                  _ReaderSettingsGestureTab(isAndroidPhone: isAndroidPhone),
-                  const _ReaderSettingsInfoTab(),
-                  if (perComicAvailable)
-                    _ReaderSettingsPerComicTab(
-                      changePageIndex: changePageIndex,
-                      onLandscapeChanged: onLandscapeChanged,
-                      onDoublePageModeChanged: onDoublePageModeChanged,
-                      source: source,
-                      comicId: comicId,
-                      isAndroidPhone: isAndroidPhone,
-                    ),
-                ],
-              ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
+    );
+    final radius = BorderRadius.circular(24);
+    if (c.isClassic) {
+      return Material(
+        color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.96),
+        elevation: 16,
+        shadowColor: Colors.black.withValues(alpha: 0.24),
+        borderRadius: radius,
+        clipBehavior: Clip.antiAlias,
+        child: content,
+      );
+    }
+    return Container(
+      decoration: BoxDecoration(
+        color: c.surface,
+        borderRadius: radius,
+        border: Border.all(color: c.border),
+        boxShadow: c.shadowMd,
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: content,
     );
   }
 }
@@ -189,6 +201,15 @@ class _ReaderSettingsHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.calm;
 
+    final tabs = [
+      for (final label in [
+        t.reader.settings,
+        t.reader.gesture,
+        t.reader.infoBar,
+        if (showPerComicTab) t.reader.perComicThisComic,
+      ])
+        Tab(height: c.isClassic ? null : 40, text: label),
+    ];
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -213,39 +234,40 @@ class _ReaderSettingsHeader extends StatelessWidget {
         const SizedBox(height: 4),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8),
-          child: TabBar(
-            isScrollable: true,
-            tabAlignment: TabAlignment.start,
-            padding: EdgeInsets.zero,
-            dividerHeight: 0,
-            indicatorColor: c.accent,
-            indicatorSize: TabBarIndicatorSize.label,
-            indicatorWeight: 2,
-            splashFactory: NoSplash.splashFactory,
-            overlayColor: const WidgetStatePropertyAll<Color>(
-              Colors.transparent,
-            ),
-            labelColor: c.text,
-            unselectedLabelColor: c.text3,
-            labelPadding: const EdgeInsets.symmetric(horizontal: 12),
-            labelStyle: const TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-            ),
-            unselectedLabelStyle: const TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w500,
-            ),
-            tabs: [
-              Tab(height: 40, text: t.reader.settings),
-              Tab(height: 40, text: t.reader.gesture),
-              Tab(height: 40, text: t.reader.infoBar),
-              if (showPerComicTab)
-                Tab(height: 40, text: t.reader.perComicThisComic),
-            ],
-          ),
+          child: c.isClassic
+              ? TabBar(
+                  dividerColor: Colors.transparent,
+                  labelStyle: Theme.of(context).textTheme.titleSmall
+                      ?.copyWith(fontWeight: FontWeight.w700),
+                  tabs: tabs,
+                )
+              : TabBar(
+                  isScrollable: true,
+                  tabAlignment: TabAlignment.start,
+                  padding: EdgeInsets.zero,
+                  dividerHeight: 0,
+                  indicatorColor: c.accent,
+                  indicatorSize: TabBarIndicatorSize.label,
+                  indicatorWeight: 2,
+                  splashFactory: NoSplash.splashFactory,
+                  overlayColor: const WidgetStatePropertyAll<Color>(
+                    Colors.transparent,
+                  ),
+                  labelColor: c.text,
+                  unselectedLabelColor: c.text3,
+                  labelPadding: const EdgeInsets.symmetric(horizontal: 12),
+                  labelStyle: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  unselectedLabelStyle: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                  ),
+                  tabs: tabs,
+                ),
         ),
-        Divider(height: 1, thickness: 1, color: c.border),
+        if (!c.isClassic) Divider(height: 1, thickness: 1, color: c.border),
       ],
     );
   }
@@ -353,6 +375,26 @@ class _SettingsSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.calm;
+    if (c.isClassic) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  title,
+                  style: Theme.of(context).textTheme.titleSmall
+                      ?.copyWith(fontWeight: FontWeight.w700),
+                ),
+              ),
+              ?trailing,
+            ],
+          ),
+          for (final child in children) ...[const SizedBox(height: 10), child],
+        ],
+      );
+    }
     final rows = <Widget>[];
     for (var i = 0; i < children.length; i++) {
       rows.add(children[i]);
@@ -397,7 +439,9 @@ class _SettingsChipRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 12, 12, 11),
+      padding: context.calm.isClassic
+          ? EdgeInsets.zero
+          : const EdgeInsets.fromLTRB(12, 12, 12, 11),
       child: Wrap(spacing: 8, runSpacing: 8, children: children),
     );
   }
@@ -416,12 +460,71 @@ class _SettingsChoiceChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (context.calm.isClassic) {
+      final scheme = Theme.of(context).colorScheme;
+      return ChoiceChip(
+        label: Text(title),
+        selected: selected,
+        showCheckmark: false,
+        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        visualDensity: VisualDensity.compact,
+        backgroundColor: scheme.surfaceContainerHighest.withValues(alpha: 0.45),
+        selectedColor: scheme.primaryContainer,
+        side: BorderSide(
+          color: selected ? scheme.primary : scheme.outlineVariant,
+          width: selected ? 1.4 : 1,
+        ),
+        onSelected: (_) => onTap(),
+      );
+    }
     return CalmFilterChip(
       label: title,
       selected: selected,
       onSelected: (_) => onTap(),
     );
   }
+}
+
+Widget _settingsRow(
+  BuildContext context, {
+  required String title,
+  required String subtitle,
+  required Widget trailing,
+  VoidCallback? onTap,
+}) {
+  if (!context.calm.isClassic) {
+    return CalmListTile(
+      title: title,
+      subtitle: subtitle,
+      trailing: trailing,
+      onTap: onTap,
+    );
+  }
+  return _classicPanel(
+    context,
+    ListTile(
+      dense: true,
+      visualDensity: VisualDensity.compact,
+      contentPadding: const EdgeInsets.only(left: 12, right: 8),
+      title: Text(title),
+      subtitle: Text(subtitle, style: Theme.of(context).textTheme.bodySmall),
+      trailing: trailing,
+      onTap: onTap,
+    ),
+  );
+}
+
+Widget _classicPanel(BuildContext context, Widget child) {
+  final scheme = Theme.of(context).colorScheme;
+  return Material(
+    color: scheme.surfaceContainerHighest.withValues(alpha: 0.45),
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(16),
+      side: BorderSide(color: scheme.outlineVariant.withValues(alpha: 0.7)),
+    ),
+    clipBehavior: Clip.antiAlias,
+    child: child,
+  );
 }
 
 class _SettingsSwitchTile extends StatelessWidget {
@@ -439,11 +542,21 @@ class _SettingsSwitchTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CalmListTile(
+    return _settingsRow(
+      context,
       title: title,
       subtitle: subtitle,
       onTap: () => onChanged(!value),
-      trailing: CalmSwitch(value: value, onChanged: onChanged),
+      trailing: context.calm.isClassic
+          ? Switch.adaptive(
+              value: value,
+              onChanged: onChanged,
+              thumbIcon: const WidgetStateProperty.fromMap({
+                WidgetState.selected: Icon(Icons.check),
+                WidgetState.any: Icon(Icons.close),
+              }),
+            )
+          : CalmSwitch(value: value, onChanged: onChanged),
     );
   }
 }
@@ -465,7 +578,8 @@ class _SettingsDropdownTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CalmListTile(
+    return _settingsRow(
+      context,
       title: title,
       subtitle: subtitle,
       trailing: FluentDropdown<int>(
@@ -517,11 +631,12 @@ class _SettingsSliderCard extends StatelessWidget {
       },
     );
 
-    return Padding(
+    final row = Padding(
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
       child: enabled
           ? slider
           : IgnorePointer(child: Opacity(opacity: 0.45, child: slider)),
     );
+    return context.calm.isClassic ? _classicPanel(context, row) : row;
   }
 }

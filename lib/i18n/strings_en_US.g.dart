@@ -234,6 +234,7 @@ class _Translations$settings$en_US extends Translations$settings$zh_CN {
 	@override String get languageEnUs => 'English (en_US)';
 	@override String get languageChangedRestartHint => 'Language setting saved. Restart the app for changes to fully take effect.';
 	@override String get classicInterface => 'Classic interface';
+	@override String get classicInterfaceSubtitle => 'Use the earlier page layouts and control styles';
 	@override String get dynamicColor => 'Dynamic color';
 	@override String get dynamicColorSubtitle => 'Extract primary color from content automatically';
 	@override String get fontSettings => 'Font settings';
@@ -1898,6 +1899,7 @@ extension on TranslationsEnUs {
 			'settings.languageEnUs' => 'English (en_US)',
 			'settings.languageChangedRestartHint' => 'Language setting saved. Restart the app for changes to fully take effect.',
 			'settings.classicInterface' => 'Classic interface',
+			'settings.classicInterfaceSubtitle' => 'Use the earlier page layouts and control styles',
 			'settings.dynamicColor' => 'Dynamic color',
 			'settings.dynamicColorSubtitle' => 'Extract primary color from content automatically',
 			'settings.fontSettings' => 'Font settings',
@@ -2296,9 +2298,9 @@ extension on TranslationsEnUs {
 			'comicEdit.deletedCount' => ({required Object count}) => 'Deleted ${count} pages',
 			'comicEdit.selectAll' => 'Select all',
 			'comicEdit.clearSelection' => 'Clear selection',
-			'comicEdit.reorderHint' => 'Long-press and drag to reorder',
 			_ => null,
 		} ?? switch (path) {
+			'comicEdit.reorderHint' => 'Long-press and drag to reorder',
 			'comicEdit.saveSuccess' => 'Saved',
 			'comicEdit.coverUpdated' => 'Cover updated',
 			'comicEdit.chapterAdded' => 'Chapter added',
@@ -2810,9 +2812,9 @@ extension on TranslationsEnUs {
 			'realSr.modeQuality' => 'Quality priority',
 			'realSr.noiseConservative' => 'Conservative',
 			'realSr.noise0' => 'No denoise',
-			'realSr.noise1' => 'Denoise 1',
 			_ => null,
 		} ?? switch (path) {
+			'realSr.noise1' => 'Denoise 1',
 			'realSr.noise2' => 'Denoise 2',
 			'realSr.noise3' => 'Denoise 3',
 			'realSr.variantWaifu2xAnime' => 'waifu2x upconv anime',
