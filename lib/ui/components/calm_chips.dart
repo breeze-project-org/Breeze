@@ -93,6 +93,14 @@ class CalmFilterChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.calm;
+    if (c.isClassic) {
+      return FilterChip(
+        label: Text(label),
+        selected: selected,
+        onSelected: onSelected,
+        showCheckmark: false,
+      );
+    }
     return MouseRegion(
       cursor: SystemMouseCursors.click,
       child: GestureDetector(
@@ -238,6 +246,18 @@ class CalmSegmentedControl<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.calm;
+    if (c.isClassic) {
+      return SegmentedButton<T>(
+        showSelectedIcon: false,
+        style: SegmentedButton.styleFrom(visualDensity: VisualDensity.compact),
+        segments: [
+          for (final option in options)
+            ButtonSegment(value: option.value, label: Text(option.label)),
+        ],
+        selected: {value},
+        onSelectionChanged: (selection) => onChanged(selection.single),
+      );
+    }
     return Container(
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(

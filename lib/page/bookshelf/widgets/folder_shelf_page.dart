@@ -625,19 +625,26 @@ class _FolderShelfPageContentState extends State<_FolderShelfPageContent>
     bloc.add(FolderShelfEnterFolder('/${parts.take(index).join('/')}'));
   }
 
-  /// 右下角全局操作菜单：轻盈胶囊 SpeedDial（展开为紧凑操作卡）。
-  /// 长按条目 → 多选已覆盖“管理”入口，这里不再重复放。
-  /// 历史无文件夹体系：只有多选入口，直接给一颗主色胶囊按钮。
+  /// 历史只有多选一个操作，直接放在悬浮按钮上。
   Widget _buildNavMenuButton(BuildContext context, FolderShelfState state) {
     if (state.mode == ShelfPageMode.history) {
+      void enterSelectionMode() => context.read<FolderShelfBloc>().add(
+        const FolderShelfEnterSelectionMode(),
+      );
+      if (context.calm.isClassic) {
+        return FloatingActionButton(
+          heroTag: null,
+          tooltip: t.bookshelf.multiSelect,
+          onPressed: enterSelectionMode,
+          child: const Icon(Icons.checklist),
+        );
+      }
       return CalmButton(
         label: t.bookshelf.multiSelect,
         icon: Icons.checklist_rounded,
         variant: CalmButtonVariant.primary,
         size: CalmButtonSize.md,
-        onPressed: () => context.read<FolderShelfBloc>().add(
-          const FolderShelfEnterSelectionMode(),
-        ),
+        onPressed: enterSelectionMode,
       );
     }
     final leftHandMode = context

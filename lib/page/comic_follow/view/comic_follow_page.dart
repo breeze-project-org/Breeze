@@ -79,6 +79,7 @@ class _ComicFollowPageContent extends StatelessWidget {
           constraints: const BoxConstraints(maxWidth: 420),
           child: CalmEmptyState(
             icon: Icons.notifications_none_outlined,
+            classicProminent: true,
             title: t.comicFollow.empty,
             subtitle: t.comicFollow.emptyHint,
           ),
@@ -138,6 +139,7 @@ class _SummaryBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.calm;
     final unread = state.updateCount;
+    final theme = Theme.of(context);
     final title = unread == 1
         ? t.comicFollow.updatedComicsSingle
         : unread > 1
@@ -147,12 +149,13 @@ class _SummaryBar extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 2),
       child: CalmCard(
+        color: c.isClassic ? theme.colorScheme.surfaceContainerHigh : null,
         padding: const EdgeInsets.fromLTRB(12, 10, 8, 10),
         child: Row(
           children: [
             Container(
-              width: 34,
-              height: 34,
+              width: c.isClassic ? 40 : 34,
+              height: c.isClassic ? 40 : 34,
               decoration: BoxDecoration(
                 color: unread > 0 ? c.accentSoft : c.surface2,
                 shape: BoxShape.circle,
@@ -178,14 +181,18 @@ class _SummaryBar extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     textHeightBehavior: kCalmTextHeightBehavior,
                     strutStyle: calmStrut(12.5),
-                    style: TextStyle(
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w600,
-                      color: c.text,
-                      height: 1.2,
-                      leadingDistribution: TextLeadingDistribution.even,
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                    ),
+                    style: c.isClassic
+                        ? theme.textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          )
+                        : TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w600,
+                            color: c.text,
+                            height: 1.2,
+                            leadingDistribution: TextLeadingDistribution.even,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
                   ),
                   const SizedBox(height: 2),
                   Text(
@@ -288,49 +295,76 @@ class _FilterRow extends StatelessWidget {
             onChanged: cubit.setFilter,
           ),
           const Spacer(),
-          CalmPopupMenuButton<ComicFollowSort>(
-            entries: [
-              CalmPopupMenuEntry.item(
-                value: ComicFollowSort.lastRead,
-                label: t.comicFollow.lastRead,
-                icon: Icons.history_rounded,
+          if (c.isClassic)
+            PopupMenuButton<ComicFollowSort>(
+              tooltip: t.comicFollow.sort,
+              initialValue: state.sort,
+              onSelected: cubit.setSort,
+              itemBuilder: (_) => [
+                PopupMenuItem(
+                  value: ComicFollowSort.lastRead,
+                  child: Text(t.comicFollow.lastRead),
+                ),
+                PopupMenuItem(
+                  value: ComicFollowSort.update,
+                  child: Text(t.comicFollow.lastUpdate),
+                ),
+              ],
+              child: Padding(
+                padding: const EdgeInsets.all(8),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(sortLabel),
+                    const Icon(Icons.arrow_drop_down),
+                  ],
+                ),
               ),
-              CalmPopupMenuEntry.item(
-                value: ComicFollowSort.update,
-                label: t.comicFollow.lastUpdate,
-                icon: Icons.update_rounded,
-              ),
-            ],
-            onSelected: cubit.setSort,
-            child: Container(
-              height: 28,
-              padding: const EdgeInsets.symmetric(horizontal: 10),
-              decoration: BoxDecoration(
-                color: c.surface2,
-                borderRadius: BorderRadius.circular(999),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Icon(Icons.sort_rounded, size: 13, color: c.text3),
-                  const SizedBox(width: 5),
-                  Text(
-                    sortLabel,
-                    textHeightBehavior: kCalmTextHeightBehavior,
-                    strutStyle: calmStrut(11),
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w500,
-                      color: c.text2,
-                      height: 1.2,
-                      leadingDistribution: TextLeadingDistribution.even,
+            )
+          else
+            CalmPopupMenuButton<ComicFollowSort>(
+              entries: [
+                CalmPopupMenuEntry.item(
+                  value: ComicFollowSort.lastRead,
+                  label: t.comicFollow.lastRead,
+                  icon: Icons.history_rounded,
+                ),
+                CalmPopupMenuEntry.item(
+                  value: ComicFollowSort.update,
+                  label: t.comicFollow.lastUpdate,
+                  icon: Icons.update_rounded,
+                ),
+              ],
+              onSelected: cubit.setSort,
+              child: Container(
+                height: 28,
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                decoration: BoxDecoration(
+                  color: c.surface2,
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Icon(Icons.sort_rounded, size: 13, color: c.text3),
+                    const SizedBox(width: 5),
+                    Text(
+                      sortLabel,
+                      textHeightBehavior: kCalmTextHeightBehavior,
+                      strutStyle: calmStrut(11),
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w500,
+                        color: c.text2,
+                        height: 1.2,
+                        leadingDistribution: TextLeadingDistribution.even,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
-          ),
         ],
       ),
     );
@@ -393,6 +427,7 @@ class _FollowCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.calm;
     final cover = resolveFollowCover(follow);
+    final scheme = Theme.of(context).colorScheme;
 
     return Dismissible(
       key: ValueKey('dismiss-${follow.uniqueKey}'),
@@ -416,7 +451,11 @@ class _FollowCard extends StatelessWidget {
           onLongPress: () => _onLongPress(context),
           child: CalmCard(
             padding: EdgeInsets.zero,
-            color: hasUnreadUpdate
+            color: c.isClassic
+                ? (hasUnreadUpdate
+                      ? scheme.primaryContainer.withValues(alpha: 0.35)
+                      : scheme.surfaceContainerLow)
+                : hasUnreadUpdate
                 ? Color.alphaBlend(c.accent.withValues(alpha: 0.05), c.surface)
                 : c.surface,
             child: ClipRRect(
@@ -451,7 +490,7 @@ class _FollowCard extends StatelessWidget {
                     ],
                   ),
                   // 未读更新：左侧 3px 柔和主色竖条，替代厚重描边。
-                  if (hasUnreadUpdate)
+                  if (!c.isClassic && hasUnreadUpdate)
                     Positioned(
                       left: 0,
                       top: 0,
@@ -507,13 +546,16 @@ class _FollowCard extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             textHeightBehavior: kCalmTextHeightBehavior,
             strutStyle: calmStrut(13),
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              color: c.text,
-              height: 1.25,
-              leadingDistribution: TextLeadingDistribution.even,
-            ),
+            style: c.isClassic
+                ? Theme.of(context).textTheme.titleSmall
+                      ?.copyWith(fontWeight: FontWeight.w700)
+                : TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: c.text,
+                    height: 1.25,
+                    leadingDistribution: TextLeadingDistribution.even,
+                  ),
           ),
         ),
         if (hasUnreadUpdate) ...[

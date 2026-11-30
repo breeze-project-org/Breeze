@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
+import 'package:flutter_speed_dial/flutter_speed_dial.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zephyr/ui/components/calm_button.dart';
 import 'package:zephyr/ui/theme/calm_theme.dart';
@@ -652,6 +653,15 @@ class CalmSpeedDial extends StatefulWidget {
 
 class _CalmSpeedDialState extends State<CalmSpeedDial> {
   late bool _open = widget.initiallyOpen;
+  final _classicOpen = ValueNotifier(false);
+  final _classicFocus = FocusNode();
+
+  @override
+  void dispose() {
+    _classicFocus.dispose();
+    _classicOpen.dispose();
+    super.dispose();
+  }
 
   void _close() {
     if (_open && mounted) {
@@ -662,6 +672,51 @@ class _CalmSpeedDialState extends State<CalmSpeedDial> {
   @override
   Widget build(BuildContext context) {
     final c = context.calm;
+    if (c.isClassic) {
+      final scheme = Theme.of(context).colorScheme;
+      return Focus(
+        focusNode: _classicFocus,
+        onKeyEvent: (_, event) {
+          if (event is KeyDownEvent &&
+              event.logicalKey == LogicalKeyboardKey.escape &&
+              _classicOpen.value) {
+            _classicOpen.value = false;
+            return KeyEventResult.handled;
+          }
+          return KeyEventResult.ignored;
+        },
+        child: SpeedDial(
+          tooltip: widget.label,
+          icon: Icons.menu,
+          activeIcon: Icons.close,
+          openCloseDial: _classicOpen,
+          isOpenOnStart: widget.initiallyOpen,
+          onOpen: _classicFocus.requestFocus,
+          switchLabelPosition: widget.alignLeft,
+          backgroundColor: scheme.primaryContainer,
+          foregroundColor: scheme.onPrimaryContainer,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          childrenButtonSize: const Size.square(56),
+          spacing: 12,
+          spaceBetweenChildren: 8,
+          children: [
+            for (final action in widget.actions)
+              SpeedDialChild(
+                label: action.label,
+                child: Icon(action.icon),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                backgroundColor: scheme.secondaryContainer,
+                foregroundColor: scheme.onSecondaryContainer,
+                onTap: action.onTap,
+              ),
+          ],
+        ),
+      );
+    }
     final availableMax = math.max(120.0, MediaQuery.sizeOf(context).width - 32);
     final deckWidth = _measureMenuWidth<int>(
       context,

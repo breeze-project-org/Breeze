@@ -59,7 +59,7 @@ class _SearchBookmarkView extends StatelessWidget {
     return CalmPageScaffold(
       title: t.searchBookmark.title,
       badge: total == 0 ? null : '$total',
-      maxContentWidth: 840,
+      maxContentWidth: context.calm.isClassic ? 768 : 840,
       actions: [
         CalmIconButton(
           icon: Icons.tune_rounded,
@@ -317,6 +317,7 @@ class _BookmarkEmptyView extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 24),
         child: CalmEmptyState(
+          classicProminent: true,
           icon: filtered
               ? Icons.filter_alt_off_rounded
               : Icons.bookmark_border_rounded,
@@ -344,6 +345,29 @@ class _BookmarkSourceBadge extends StatelessWidget {
       selector: (registry) => registry.pluginName(source),
       builder: (context, pluginLabel) {
         final label = pluginLabel.trim().isNotEmpty ? pluginLabel : source;
+        if (context.calm.isClassic) {
+          final theme = Theme.of(context);
+          return Row(
+            children: [
+              Icon(
+                Icons.source_outlined,
+                size: 13,
+                color: theme.colorScheme.outline,
+              ),
+              const SizedBox(width: 4),
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            ],
+          );
+        }
         return Align(
           alignment: Alignment.centerLeft,
           child: CalmBadge(
@@ -365,6 +389,7 @@ class _BookmarkRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.calm;
+    final theme = Theme.of(context);
     final cover = _resolveBookmarkCover(item);
     final timeText = DateFormat('yyyy-MM-dd HH:mm:ss')
         .format(item.createdAt.toLocal());
@@ -374,6 +399,7 @@ class _BookmarkRow extends StatelessWidget {
       behavior: HitTestBehavior.opaque,
       onTap: () => _jump(context),
       child: CalmCard(
+        color: c.isClassic ? theme.colorScheme.surfaceContainerLow : null,
         padding: EdgeInsets.zero,
         radius: 16,
         child: Row(
@@ -407,32 +433,44 @@ class _BookmarkRow extends StatelessWidget {
                       item.keyword,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 11, color: c.text3),
+                      style: c.isClassic
+                          ? theme.textTheme.bodySmall
+                          : TextStyle(fontSize: 11, color: c.text3),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       anchorTitle.isEmpty ? item.anchorComicId : anchorTitle,
                       maxLines: 3,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w600,
-                        color: c.text,
-                        height: 1.35,
-                      ),
+                      style: c.isClassic
+                          ? theme.textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            )
+                          : TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w600,
+                              color: c.text,
+                              height: 1.35,
+                            ),
                     ),
                     const SizedBox(height: 6),
                     Text(
                       timeText,
                       textHeightBehavior: kCalmTextHeightBehavior,
-                      strutStyle: calmStrut(10.5),
-                      style: TextStyle(
-                        fontSize: 10.5,
-                        color: c.text3,
-                        height: 1.2,
-                        leadingDistribution: TextLeadingDistribution.even,
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                      ),
+                      strutStyle: c.isClassic ? null : calmStrut(10.5),
+                      style: c.isClassic
+                          ? theme.textTheme.bodySmall?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
+                            )
+                          : TextStyle(
+                              fontSize: 10.5,
+                              color: c.text3,
+                              height: 1.2,
+                              leadingDistribution: TextLeadingDistribution.even,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
                     ),
                   ],
                 ),

@@ -1213,16 +1213,57 @@ class CalmEmptyState extends StatelessWidget {
     required this.title,
     this.subtitle,
     this.action,
+    this.classicProminent = false,
   });
 
   final IconData icon;
   final String title;
   final String? subtitle;
   final Widget? action;
+  final bool classicProminent;
 
   @override
   Widget build(BuildContext context) {
     final c = context.calm;
+    if (c.isClassic) {
+      final theme = Theme.of(context);
+      final scheme = theme.colorScheme;
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (classicProminent)
+              CircleAvatar(
+                radius: 48,
+                backgroundColor: scheme.primaryContainer,
+                child: Icon(icon, size: 44, color: scheme.onPrimaryContainer),
+              )
+            else
+              Icon(icon, size: 48, color: scheme.outlineVariant),
+            SizedBox(height: classicProminent ? 20 : 16),
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: classicProminent ? FontWeight.w700 : null,
+              ),
+            ),
+            if (subtitle != null) ...[
+              const SizedBox(height: 8),
+              Text(
+                subtitle!,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                ),
+              ),
+            ],
+            if (action != null) ...[const SizedBox(height: 12), action!],
+          ],
+        ),
+      );
+    }
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 22),
       decoration: BoxDecoration(
