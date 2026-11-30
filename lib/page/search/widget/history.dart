@@ -71,22 +71,35 @@ class _HistoryWidgetState extends State<HistoryWidget> {
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Expanded(
-                child: CalmSectionHeader(
-                  title: t.search.history,
-                  countText: history.isEmpty ? null : '${history.length}',
-                ),
+                child: context.calm.isClassic
+                    ? Text(
+                        t.search.history,
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(fontWeight: FontWeight.bold),
+                      )
+                    : CalmSectionHeader(
+                        title: t.search.history,
+                        countText: history.isEmpty ? null : '${history.length}',
+                      ),
               ),
               // 排序 + 一键清空
               if (globalSettingState.searchHistory.isNotEmpty) ...[
                 _buildSortButton(),
                 const SizedBox(width: 2),
-                CalmButton(
-                  label: t.search.clearHistory,
-                  icon: Icons.delete_outline_rounded,
-                  size: CalmButtonSize.xs,
-                  variant: CalmButtonVariant.ghost,
-                  onPressed: _confirmResetHistory,
-                ),
+                if (context.calm.isClassic)
+                  IconButton(
+                    icon: const Icon(Icons.delete_outline, size: 20),
+                    tooltip: t.search.clearHistory,
+                    onPressed: _confirmResetHistory,
+                  )
+                else
+                  CalmButton(
+                    label: t.search.clearHistory,
+                    icon: Icons.delete_outline_rounded,
+                    size: CalmButtonSize.xs,
+                    variant: CalmButtonVariant.ghost,
+                    onPressed: _confirmResetHistory,
+                  ),
               ],
             ],
           ),
@@ -105,6 +118,23 @@ class _HistoryWidgetState extends State<HistoryWidget> {
   }
 
   Widget _buildSortButton() {
+    if (context.calm.isClassic) {
+      return TextButton.icon(
+        style: TextButton.styleFrom(
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          minimumSize: const Size(0, 36),
+        ),
+        icon: Icon(
+          _isNewestFirst ? Icons.history : Icons.history_toggle_off,
+          size: 18,
+        ),
+        label: Text(
+          _isNewestFirst ? t.search.descending : t.search.ascending,
+          style: const TextStyle(fontSize: 12),
+        ),
+        onPressed: _toggleSort,
+      );
+    }
     return Tooltip(
       message: _isNewestFirst ? t.search.newestFirst : t.search.oldestFirst,
       child: CalmButton(
@@ -112,14 +142,12 @@ class _HistoryWidgetState extends State<HistoryWidget> {
         icon: _isNewestFirst ? Icons.history_rounded : Icons.history_toggle_off,
         size: CalmButtonSize.xs,
         variant: CalmButtonVariant.ghost,
-        onPressed: () {
-          setState(() {
-            _isNewestFirst = !_isNewestFirst;
-          });
-        },
+        onPressed: _toggleSort,
       ),
     );
   }
+
+  void _toggleSort() => setState(() => _isNewestFirst = !_isNewestFirst);
 
   Widget _buildEmpty() {
     return Center(
@@ -159,23 +187,26 @@ class _HistoryWidgetState extends State<HistoryWidget> {
               GestureDetector(
                 // 长按删除单条（CalmInputChip 自身只处理点按）。
                 onLongPress: () => _deleteSingle(historyItem),
-                child: CalmInputChip(
-                  label: historyItem,
-                  icon: Icons.history_rounded,
-                  onTap: () {
-                    HistoryWidget.cancelPendingKeywordSync();
-                    onSearch(
-                      context,
-                      historyItem,
-                      aggregateMode: widget.aggregateMode,
-                    );
-                  },
-                ),
+                child: context.calm.isClassic
+                    ? ActionChip(
+                        label: Text(historyItem),
+                        onPressed: () => _submitHistory(historyItem),
+                      )
+                    : CalmInputChip(
+                        label: historyItem,
+                        icon: Icons.history_rounded,
+                        onTap: () => _submitHistory(historyItem),
+                      ),
               ),
           ],
         ),
       ),
     );
+  }
+
+  void _submitHistory(String historyItem) {
+    HistoryWidget.cancelPendingKeywordSync();
+    onSearch(context, historyItem, aggregateMode: widget.aggregateMode);
   }
 
   void _deleteSingle(String historyItem) {

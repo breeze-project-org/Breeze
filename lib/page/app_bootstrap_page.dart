@@ -54,9 +54,7 @@ class _AppBootstrapViewState extends State<AppBootstrapView> {
           child: Padding(
             padding: const EdgeInsets.all(24),
             child: BlocBuilder<StringSelectCubit, String>(
-              builder: (context, state) {
-                return CalmLoading(label: state, size: 22);
-              },
+              builder: (context, state) => BootstrapStatus(message: state),
             ),
           ),
         ),
@@ -139,5 +137,29 @@ class _AppBootstrapViewState extends State<AppBootstrapView> {
     }
 
     context.router.replace(const app_router.NavigationBar());
+  }
+}
+
+class BootstrapStatus extends StatelessWidget {
+  const BootstrapStatus({super.key, required this.message});
+  final String message;
+  @override
+  Widget build(BuildContext context) {
+    if (!context.calm.isClassic) return CalmLoading(label: message, size: 22);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const SizedBox.square(
+          dimension: 36,
+          child: CircularProgressIndicator(strokeWidth: 3),
+        ),
+        const SizedBox(height: 14),
+        Text(
+          message,
+          textAlign: TextAlign.center,
+          style: const TextStyle(fontSize: 24),
+        ),
+      ],
+    );
   }
 }

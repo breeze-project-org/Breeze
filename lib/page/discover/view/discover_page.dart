@@ -1,5 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:zephyr/config/global/global_setting.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zephyr/config/router/router.gr.dart';
 import 'package:zephyr/cubit/plugin_registry_cubit.dart';
@@ -32,26 +33,57 @@ class _DiscoverView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final actions = [
+      CalmIconButton(
+        icon: Icons.reorder_rounded,
+        tooltip: t.discover.customOrder,
+        onPressed: () => showPluginOrderDialog(context),
+      ),
+      CalmIconButton(
+        icon: Icons.search_rounded,
+        tooltip: t.discover.search,
+        onPressed: () => _search(context),
+      ),
+    ];
+    final body = RefreshIndicator(
+      onRefresh: () => context.read<DiscoverCubit>().reload(),
+      child: _buildPluginHome(context),
+    );
+    if (context.calm.isClassic) {
+      final leftHanded = context.select(
+        (GlobalSettingCubit cubit) => cubit.state.leftHandModeEnabled,
+      );
+      return Scaffold(
+        appBar: AppBar(
+          title: Text(t.discover.title),
+          actions: actions,
+          automaticallyImplyLeading: false,
+          centerTitle: false,
+        ),
+        body: Align(
+          alignment: Alignment.topCenter,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 800),
+            child: body,
+          ),
+        ),
+        floatingActionButtonLocation: leftHanded
+            ? FloatingActionButtonLocation.startFloat
+            : FloatingActionButtonLocation.endFloat,
+        floatingActionButton: FloatingActionButton(
+          heroTag: null,
+          tooltip: t.discover.search,
+          onPressed: () => _search(context),
+          child: const Icon(Icons.search),
+        ),
+      );
+    }
     return CalmPageScaffold(
       title: t.discover.title,
       showBack: false,
       maxContentWidth: 880,
-      actions: [
-        CalmIconButton(
-          icon: Icons.reorder_rounded,
-          tooltip: t.discover.customOrder,
-          onPressed: () => showPluginOrderDialog(context),
-        ),
-        CalmIconButton(
-          icon: Icons.search_rounded,
-          tooltip: t.discover.search,
-          onPressed: () => _search(context),
-        ),
-      ],
-      body: RefreshIndicator(
-        onRefresh: () => context.read<DiscoverCubit>().reload(),
-        child: _buildPluginHome(context),
-      ),
+      actions: actions,
+      body: body,
     );
   }
 
@@ -60,20 +92,34 @@ class _DiscoverView extends StatelessWidget {
       builder: (context, state) {
         final plugins = state.plugins.values.toList();
 
+        final classic = context.calm.isClassic;
         return ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(12, 12, 12, 120),
+          padding: classic
+              ? const EdgeInsets.fromLTRB(16, 16, 16, 120)
+              : const EdgeInsets.fromLTRB(12, 12, 12, 120),
           children: [
             _buildPluginStoreButton(context),
-            const SizedBox(height: 16),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: CalmSectionHeader(
-                title: t.discover.pluginManagement,
-                classicIcon: Icons.extension_outlined,
-                countText: plugins.isEmpty ? null : '${plugins.length}',
+            SizedBox(height: classic ? 8 : 16),
+            if (classic)
+              Padding(
+                padding: const EdgeInsets.only(left: 4, top: 4),
+                child: Text(
+                  t.discover.pluginManagement,
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                    color: Theme.of(context).colorScheme.primary,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              )
+            else
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: CalmSectionHeader(
+                  title: t.discover.pluginManagement,
+                  countText: plugins.isEmpty ? null : '${plugins.length}',
+                ),
               ),
-            ),
             const SizedBox(height: 8),
             if (plugins.isEmpty)
               CalmEmptyState(
@@ -132,10 +178,23 @@ class _DiscoverView extends StatelessWidget {
     final c = context.calm;
     if (c.isClassic) {
       return ListTile(
-        leading: const Icon(Icons.storefront_outlined),
-        title: Text(t.discover.pluginStore),
-        subtitle: Text(t.discover.browseInstall),
-        trailing: const Icon(Icons.chevron_right),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+        leading: Icon(Icons.storefront_outlined, size: 22, color: c.accent),
+        title: Text(
+          t.discover.pluginStore,
+          style: const TextStyle(fontWeight: FontWeight.w600),
+        ),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              t.discover.browseInstall,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+            const SizedBox(width: 4),
+            const Icon(Icons.chevron_right, size: 20),
+          ],
+        ),
         onTap: () => context.pushRoute(const PluginStoreRoute()),
       );
     }

@@ -447,21 +447,23 @@ class _SearchQueryFieldState extends State<SearchQueryField>
           onTap: widget.onTap ?? _openOverlay,
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 140),
-            height: 44,
+            height: c.isClassic ? 48 : 44,
             padding: const EdgeInsets.symmetric(horizontal: 14),
             decoration: BoxDecoration(
-              color: _hovered ? c.surfaceHover : c.surface2,
-              borderRadius: BorderRadius.circular(999),
-              border: Border.all(
-                color: _hovered ? c.accentBorder : Colors.transparent,
-                width: 1.4,
-              ),
+              color: !c.isClassic && _hovered ? c.surfaceHover : c.surface2,
+              borderRadius: BorderRadius.circular(c.isClassic ? 24 : 999),
+              border: c.isClassic
+                  ? null
+                  : Border.all(
+                      color: _hovered ? c.accentBorder : Colors.transparent,
+                      width: 1.4,
+                    ),
             ),
             child: Row(
               children: [
                 Icon(
                   Icons.search_rounded,
-                  size: 17,
+                  size: c.isClassic ? 24 : 17,
                   color: isEmpty ? c.text3 : c.text2,
                 ),
                 const SizedBox(width: 9),
@@ -471,9 +473,9 @@ class _SearchQueryFieldState extends State<SearchQueryField>
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     textHeightBehavior: kCalmTextHeightBehavior,
-                    strutStyle: calmStrut(13.5),
+                    strutStyle: c.isClassic ? null : calmStrut(13.5),
                     style: TextStyle(
-                      fontSize: 13.5,
+                      fontSize: c.isClassic ? 16 : 13.5,
                       color: isEmpty ? c.text3 : c.text,
                       height: 1.2,
                       leadingDistribution: TextLeadingDistribution.even,
@@ -507,12 +509,14 @@ class _SearchQueryFieldState extends State<SearchQueryField>
         // 真正点到浮层外部仍走 onTapOutside 收起。
         onTapOutside: (_) => _dismissOverlay(),
         child: Material(
-          color: c.surface,
-          elevation: 6,
+          color: c.isClassic ? c.surface2 : c.surface,
+          elevation: c.isClassic ? 3 : 6,
           shadowColor: c.shadowColor.withValues(alpha: 0.16),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(999),
-            side: BorderSide(color: c.accentBorder, width: 1.4),
+            borderRadius: BorderRadius.circular(c.isClassic ? 24 : 999),
+            side: c.isClassic
+                ? BorderSide.none
+                : BorderSide(color: c.accentBorder, width: 1.4),
           ),
           clipBehavior: Clip.antiAlias,
           child: Padding(
@@ -522,7 +526,11 @@ class _SearchQueryFieldState extends State<SearchQueryField>
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  Icon(Icons.search_rounded, size: 17, color: c.text3),
+                  Icon(
+                    Icons.search_rounded,
+                    size: c.isClassic ? 24 : 17,
+                    color: c.text3,
+                  ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: TextField(
@@ -552,7 +560,7 @@ class _SearchQueryFieldState extends State<SearchQueryField>
                       },
                       onSubmitted: (_) => _submit(),
                       style: TextStyle(
-                        fontSize: 13.5,
+                        fontSize: c.isClassic ? 16 : 13.5,
                         color: c.text,
                         height: 1.4,
                       ),
@@ -562,7 +570,7 @@ class _SearchQueryFieldState extends State<SearchQueryField>
                         isDense: true,
                         contentPadding: const EdgeInsets.symmetric(vertical: 8),
                         hintStyle: TextStyle(
-                          fontSize: 13.5,
+                          fontSize: c.isClassic ? 16 : 13.5,
                           color: c.text3,
                           height: 1.4,
                         ),

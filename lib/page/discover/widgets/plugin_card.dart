@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:zephyr/i18n/strings.g.dart';
 import 'package:zephyr/plugin/plugin_registry_service.dart';
 import 'package:zephyr/type/pipe.dart';
+import 'package:zephyr/page/setting/common/setting_ui.dart'
+    show kSettingSwitchThumbIcon;
 import 'package:zephyr/ui/ui.dart';
 import 'package:zephyr/util/json/json_value.dart';
 import 'package:zephyr/util/text/chinese_convert.dart';
@@ -172,15 +174,17 @@ class PluginCard extends StatelessWidget {
       duration: const Duration(milliseconds: 160),
       opacity: isEnabled ? 1 : 0.62,
       child: Container(
-        width: 38,
-        height: 38,
-        foregroundDecoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(11),
-          border: Border.all(
-            color: c.border.withValues(alpha: c.border.a * 0.85),
-            width: 1,
-          ),
-        ),
+        width: c.isClassic ? 48 : 38,
+        height: c.isClassic ? 48 : 38,
+        foregroundDecoration: c.isClassic
+            ? null
+            : BoxDecoration(
+                borderRadius: BorderRadius.circular(11),
+                border: Border.all(
+                  color: c.border.withValues(alpha: c.border.a * 0.85),
+                  width: 1,
+                ),
+              ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(11),
           child: PluginIcon(
@@ -191,6 +195,73 @@ class PluginCard extends StatelessWidget {
       ),
     );
 
+    if (c.isClassic) {
+      return Card(
+        elevation: 0,
+        margin: EdgeInsets.zero,
+        color: Theme.of(context).colorScheme.surfaceContainerLow,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ListTile(
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 20,
+                vertical: 6,
+              ),
+              leading: iconWidget,
+              title: Text(
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontWeight: FontWeight.w600,
+                  fontSize: 16,
+                ),
+              ),
+              subtitle: isEnabled ? null : Text(t.discover.disabled),
+              trailing: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  IconButton(
+                    tooltip: t.common.search,
+                    icon: const Icon(Icons.search, size: 20),
+                    onPressed: isEnabled ? onSearch : null,
+                  ),
+                  IconButton(
+                    tooltip: t.discover.settings,
+                    icon: const Icon(Icons.settings_outlined, size: 20),
+                    onPressed: () => onSettings(title),
+                  ),
+                  if (isToggling)
+                    const SizedBox(
+                      width: 48,
+                      height: 24,
+                      child: Center(
+                        child: SizedBox.square(
+                          dimension: 16,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        ),
+                      ),
+                    )
+                  else
+                    Switch(
+                      value: isEnabled,
+                      thumbIcon: kSettingSwitchThumbIcon,
+                      onChanged: onToggleEnabled,
+                    ),
+                ],
+              ),
+            ),
+            if (isEnabled && rawFunctions.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 2, 20, 12),
+                child: _buildFunctionButtons(context, rawFunctions),
+              ),
+          ],
+        ),
+      );
+    }
     final showTray = isEnabled && rawFunctions.isNotEmpty;
     final trayBg = Color.alphaBlend(
       c.surface2.withValues(alpha: 0.55),
@@ -319,15 +390,13 @@ class PluginCard extends StatelessWidget {
                 width: double.infinity,
                 padding: const EdgeInsets.fromLTRB(12, 9, 12, 10),
                 decoration: BoxDecoration(
-                  color: c.isClassic ? Colors.transparent : trayBg,
-                  border: c.isClassic
-                      ? null
-                      : Border(
-                          top: BorderSide(
-                            color: c.border.withValues(alpha: c.border.a * 0.8),
-                            width: 1,
-                          ),
-                        ),
+                  color: trayBg,
+                  border: Border(
+                    top: BorderSide(
+                      color: c.border.withValues(alpha: c.border.a * 0.8),
+                      width: 1,
+                    ),
+                  ),
                 ),
                 child: _buildFunctionButtons(context, rawFunctions),
               ),
@@ -353,10 +422,18 @@ class PluginCard extends StatelessWidget {
       }
       final enabled = action.isNotEmpty;
       if (context.calm.isClassic) {
+        final colors = Theme.of(context).colorScheme;
         return ActionChip(
           label: Text(text.let(convertChineseForDisplay)),
           onPressed: enabled ? () => onAction(action) : null,
+          backgroundColor: colors.primaryContainer.withValues(alpha: 0.16),
+          side: BorderSide(color: colors.primary.withValues(alpha: 0.1)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+          padding: const EdgeInsets.symmetric(horizontal: 6),
           visualDensity: VisualDensity.compact,
+          materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          labelStyle: Theme.of(context).textTheme.labelMedium
+              ?.copyWith(color: colors.primary.withValues(alpha: 0.78)),
         );
       }
       return _PluginFunctionKeycap(

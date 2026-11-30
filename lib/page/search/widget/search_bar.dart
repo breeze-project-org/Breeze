@@ -65,7 +65,9 @@ class _SearchBarState extends State<SearchBar> {
   Widget build(BuildContext context) {
     return BlocBuilder<SearchCubit, SearchStates>(
       builder: (context, state) => Padding(
-        padding: const EdgeInsets.fromLTRB(8, 8, 8, 4),
+        padding: context.calm.isClassic
+            ? const EdgeInsets.all(8)
+            : const EdgeInsets.fromLTRB(8, 8, 8, 4),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
@@ -74,7 +76,7 @@ class _SearchBarState extends State<SearchBar> {
               tooltip: t.common.back,
               onPressed: () => context.maybePop(),
             ),
-            const SizedBox(width: 6),
+            if (!context.calm.isClassic) const SizedBox(width: 6),
             Expanded(
               child: SearchQueryField(
                 query: state.searchKeyword,
@@ -115,7 +117,7 @@ class _SearchBarState extends State<SearchBar> {
                 },
               ),
             ),
-            const SizedBox(width: 6),
+            if (!context.calm.isClassic) const SizedBox(width: 6),
             CalmIconButton(
               icon: Icons.tune_rounded,
               tooltip: widget.aggregateMode
