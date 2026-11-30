@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:zephyr/ui/ui.dart';
+import 'package:zephyr/page/comments/widgets/title.dart';
 import 'package:zephyr/page/comic_read/cubit/reader_cubit.dart';
 import 'package:zephyr/i18n/strings.g.dart';
 import 'package:zephyr/config/global/global_setting.dart';
@@ -48,63 +49,100 @@ class ComicReadAppBar extends StatelessWidget {
               : const Duration(milliseconds: 320),
           curve: Curves.easeOutCubic,
           offset: isMenuVisible ? Offset.zero : const Offset(0, -1),
-          child: AnnotatedRegion<SystemUiOverlayStyle>(
-            value: SystemUiOverlayStyle(
-              statusBarColor: Colors.transparent,
-              statusBarIconBrightness: surfaceIsDark
-                  ? Brightness.light
-                  : Brightness.dark,
-              statusBarBrightness: surfaceIsDark
-                  ? Brightness.dark
-                  : Brightness.light,
-            ),
-            child: Container(
-              decoration: BoxDecoration(
-                borderRadius: radius,
-                boxShadow: c.shadowMd,
-              ),
-              child: ClipRRect(
-                borderRadius: radius,
-                child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 10.0, sigmaY: 10.0),
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: c.surface.withValues(alpha: 0.94),
-                      border: Border(bottom: BorderSide(color: c.border)),
-                    ),
-                    child: SafeArea(
-                      bottom: false,
-                      child: SizedBox(
-                        height: 50,
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: _ScrollableReaderTitle(text: title),
+          child: c.isClassic
+              ? ClipRRect(
+                  borderRadius: const BorderRadius.vertical(
+                    bottom: Radius.circular(14),
+                  ),
+                  child: BackdropFilter(
+                    filter: ImageFilter.blur(sigmaX: 10.0, sigmaY: 10.0),
+                    child: AppBar(
+                      title: ScrollableTitle(text: title),
+                      titleSpacing: 6,
+                      actions: [
+                        if (onToggleFullscreen != null)
+                          IconButton(
+                            tooltip: isDesktopFullscreen
+                                ? t.reader.exitFullscreen
+                                : t.reader.enterFullscreen,
+                            onPressed: onToggleFullscreen,
+                            icon: Icon(
+                              isDesktopFullscreen
+                                  ? Icons.fullscreen_exit_rounded
+                                  : Icons.fullscreen_rounded,
                             ),
-                            if (onToggleFullscreen != null) ...[
-                              CalmIconButton(
-                                icon: isDesktopFullscreen
-                                    ? Icons.fullscreen_exit_rounded
-                                    : Icons.fullscreen_rounded,
-                                tooltip: isDesktopFullscreen
-                                    ? t.reader.exitFullscreen
-                                    : t.reader.enterFullscreen,
-                                onPressed: onToggleFullscreen,
-                                size: 34,
-                                iconSize: 18,
+                          ),
+                      ],
+                      backgroundColor: Theme.of(context).colorScheme.surface
+                          .withValues(alpha: 0.78),
+                      surfaceTintColor: Colors.transparent,
+                      elevation: isMenuVisible ? 4.0 : 0.0,
+                      shadowColor: Colors.black.withValues(alpha: 0.2),
+                      shape: const RoundedRectangleBorder(
+                        borderRadius: BorderRadius.vertical(
+                          bottom: Radius.circular(14),
+                        ),
+                      ),
+                    ),
+                  ),
+                )
+              : AnnotatedRegion<SystemUiOverlayStyle>(
+                  value: SystemUiOverlayStyle(
+                    statusBarColor: Colors.transparent,
+                    statusBarIconBrightness: surfaceIsDark
+                        ? Brightness.light
+                        : Brightness.dark,
+                    statusBarBrightness: surfaceIsDark
+                        ? Brightness.dark
+                        : Brightness.light,
+                  ),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      borderRadius: radius,
+                      boxShadow: c.shadowMd,
+                    ),
+                    child: ClipRRect(
+                      borderRadius: radius,
+                      child: BackdropFilter(
+                        filter: ImageFilter.blur(sigmaX: 10.0, sigmaY: 10.0),
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: c.surface.withValues(alpha: 0.94),
+                            border: Border(bottom: BorderSide(color: c.border)),
+                          ),
+                          child: SafeArea(
+                            bottom: false,
+                            child: SizedBox(
+                              height: 50,
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: _ScrollableReaderTitle(text: title),
+                                  ),
+                                  if (onToggleFullscreen != null) ...[
+                                    CalmIconButton(
+                                      icon: isDesktopFullscreen
+                                          ? Icons.fullscreen_exit_rounded
+                                          : Icons.fullscreen_rounded,
+                                      tooltip: isDesktopFullscreen
+                                          ? t.reader.exitFullscreen
+                                          : t.reader.enterFullscreen,
+                                      onPressed: onToggleFullscreen,
+                                      size: 34,
+                                      iconSize: 18,
+                                    ),
+                                    const SizedBox(width: 10),
+                                  ] else
+                                    const SizedBox(width: 12),
+                                ],
                               ),
-                              const SizedBox(width: 10),
-                            ] else
-                              const SizedBox(width: 12),
-                          ],
+                            ),
+                          ),
                         ),
                       ),
                     ),
                   ),
                 ),
-              ),
-            ),
-          ),
         ),
       ),
     );

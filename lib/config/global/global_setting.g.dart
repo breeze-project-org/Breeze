@@ -10,6 +10,7 @@ _GlobalSettingState _$GlobalSettingStateFromJson(
   Map<String, dynamic> json,
 ) => _GlobalSettingState(
   dynamicColor: json['dynamicColor'] as bool? ?? false,
+  classicInterface: json['classicInterface'] as bool? ?? false,
   themeMode:
       $enumDecodeNullable(_$ThemeModeEnumMap, json['themeMode']) ??
       ThemeMode.system,
@@ -124,6 +125,7 @@ Map<String, dynamic> _$GlobalSettingStateToJson(
   _GlobalSettingState instance,
 ) => <String, dynamic>{
   'dynamicColor': instance.dynamicColor,
+  'classicInterface': instance.classicInterface,
   'themeMode': _$ThemeModeEnumMap[instance.themeMode]!,
   'isAMOLED': instance.isAMOLED,
   'seedColor': const ColorConverter().toJson(instance.seedColor),

@@ -35,6 +35,14 @@ class AppearanceSettingPage extends StatelessWidget {
           settingCardGroup([
             _languageTile(context, state, cubit),
             _systemTheme(state, cubit),
+            settingSwitchTile(
+              icon: Icons.dashboard_outlined,
+              title: t.settings.classicInterface,
+              value: state.classicInterface,
+              onChanged: (value) => cubit.updateState(
+                (current) => current.copyWith(classicInterface: value),
+              ),
+            ),
             if (!isOhos) _dynamicColor(state, cubit),
             if (isOhos || !state.dynamicColor) changeThemeColor(context),
             _fontSettings(context),

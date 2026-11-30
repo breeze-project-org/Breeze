@@ -1013,6 +1013,37 @@ Future<T?> showCalmDialog<T>(
 }) async {
   final isPhone = MediaQuery.sizeOf(context).width < 600;
 
+  if (context.calm.isClassic) {
+    final route = DialogRoute<T>(
+      context: context,
+      barrierDismissible: barrierDismissible,
+      builder: (ctx) {
+        final dialog = AlertDialog(
+          title: Text([title, ?badge].join(' · ')),
+          content: SizedBox(
+            width: maxWidth,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (subtitle != null) Text(subtitle),
+                Flexible(child: bodyBuilder(ctx)),
+              ],
+            ),
+          ),
+          actions: actionsBuilder?.call(ctx),
+        );
+        return preventPop ? PopScope(canPop: false, child: dialog) : dialog;
+      },
+    );
+    final result = await Navigator.of(
+      context,
+      rootNavigator: !isPhone,
+    ).push(route);
+    await route.completed;
+    return result;
+  }
+
   Widget surfaceOf(BuildContext ctx) {
     final surface = CalmDialogSurface(
       title: title,

@@ -44,6 +44,24 @@ class CalmAppBar extends StatelessWidget {
               )
             : null);
 
+    if (c.isClassic) {
+      return SizedBox(
+        height: kToolbarHeight,
+        child: AppBar(
+          primary: false,
+          automaticallyImplyLeading: false,
+          leading: effectiveLeading,
+          title: Text(
+            [title, ?badge, ?subtitle].join(' · '),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          actions: actions,
+          centerTitle: false,
+        ),
+      );
+    }
+
     return Container(
       height: 52,
       padding: const EdgeInsets.symmetric(horizontal: 12),

@@ -19,6 +19,13 @@ class CalmCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.calm;
+    if (c.isClassic) {
+      return Card(
+        color: color,
+        margin: EdgeInsets.zero,
+        child: Padding(padding: padding, child: child),
+      );
+    }
     return Container(
       padding: padding,
       decoration: BoxDecoration(
@@ -169,6 +176,15 @@ class _CalmListTileState extends State<CalmListTile> {
   @override
   Widget build(BuildContext context) {
     final c = context.calm;
+    if (c.isClassic) {
+      return ListTile(
+        leading: widget.leading,
+        title: Text(widget.title),
+        subtitle: widget.subtitle == null ? null : Text(widget.subtitle!),
+        trailing: widget.trailing,
+        onTap: widget.onTap,
+      );
+    }
     final clickable = widget.onTap != null;
     return MouseRegion(
       cursor: clickable ? SystemMouseCursors.click : SystemMouseCursors.basic,

@@ -41,6 +41,51 @@ class _CalmButtonState extends State<CalmButton> {
     final c = context.calm;
     final enabled = widget.onPressed != null && !widget.loading;
 
+    if (c.isClassic) {
+      final onPressed = enabled ? widget.onPressed : null;
+      final label = Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (widget.loading)
+            const SizedBox.square(
+              dimension: 16,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            )
+          else if (widget.icon != null)
+            Icon(widget.icon, size: 18),
+          if (widget.loading || widget.icon != null) const SizedBox(width: 8),
+          Flexible(child: Text(widget.label, overflow: TextOverflow.ellipsis)),
+          if (widget.trailingIcon != null) Icon(widget.trailingIcon, size: 18),
+        ],
+      );
+      final button = switch (widget.variant) {
+        CalmButtonVariant.primary => FilledButton(
+          onPressed: onPressed,
+          child: label,
+        ),
+        CalmButtonVariant.tonal => FilledButton.tonal(
+          onPressed: onPressed,
+          child: label,
+        ),
+        CalmButtonVariant.secondary => OutlinedButton(
+          onPressed: onPressed,
+          child: label,
+        ),
+        CalmButtonVariant.ghost => TextButton(
+          onPressed: onPressed,
+          child: label,
+        ),
+        CalmButtonVariant.danger => TextButton(
+          style: TextButton.styleFrom(foregroundColor: c.danger),
+          onPressed: onPressed,
+          child: label,
+        ),
+      };
+      return widget.expand
+          ? SizedBox(width: double.infinity, child: button)
+          : button;
+    }
+
     final (height, hPad, fontSize, iconSize) = switch (widget.size) {
       CalmButtonSize.xs => (26.0, 10.0, 11.0, 13.0),
       CalmButtonSize.sm => (30.0, 13.0, 12.0, 14.5),
@@ -189,6 +234,14 @@ class _CalmIconButtonState extends State<CalmIconButton> {
   @override
   Widget build(BuildContext context) {
     final c = context.calm;
+    if (c.isClassic) {
+      return IconButton(
+        tooltip: widget.tooltip,
+        icon: Icon(widget.icon),
+        color: widget.selected ? c.accent : null,
+        onPressed: widget.onPressed,
+      );
+    }
     final enabled = widget.onPressed != null;
 
     final bg = widget.selected

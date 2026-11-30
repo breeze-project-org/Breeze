@@ -197,6 +197,45 @@ class _BottomWidgetState extends State<BottomWidget> {
       color: c.borderStrong,
     );
 
+    final buttons = Row(
+      mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        ChapterNavigationButton(
+          icon: Icons.skip_previous_rounded,
+          tooltip: t.reader.previousChapter,
+          isEnabled: jumpChapter.havePrev,
+          onTap: () => _jumpToChapter(true),
+        ),
+        c.isClassic ? const SizedBox(width: 10) : divider(),
+        FloatingActionIconButton(
+          icon: Icons.home_rounded,
+          tooltip: t.reader.backToHome,
+          onPressed: () => popToRoot(context),
+        ),
+        SizedBox(width: c.isClassic ? 10 : 2),
+        FloatingActionIconButton(
+          icon: Icons.list_alt_rounded,
+          tooltip: t.reader.selectChapter,
+          isEnabled: chapterRefs.isNotEmpty,
+          onPressed: _selectJumpChapter,
+        ),
+        SizedBox(width: c.isClassic ? 10 : 2),
+        FloatingActionIconButton(
+          icon: Icons.tune_rounded,
+          tooltip: t.reader.settings,
+          onPressed: _openSettingsPanel,
+        ),
+        c.isClassic ? const SizedBox(width: 10) : divider(),
+        ChapterNavigationButton(
+          icon: Icons.skip_next_rounded,
+          tooltip: t.reader.nextChapter,
+          isEnabled: jumpChapter.haveNext,
+          onTap: () => _jumpToChapter(false),
+        ),
+      ],
+    );
+    if (c.isClassic) return buttons;
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(999),
@@ -213,44 +252,7 @@ class _BottomWidgetState extends State<BottomWidget> {
               borderRadius: BorderRadius.circular(999),
               border: Border.all(color: c.border),
             ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                ChapterNavigationButton(
-                  icon: Icons.skip_previous_rounded,
-                  tooltip: t.reader.previousChapter,
-                  isEnabled: jumpChapter.havePrev,
-                  onTap: () => _jumpToChapter(true),
-                ),
-                divider(),
-                FloatingActionIconButton(
-                  icon: Icons.home_rounded,
-                  tooltip: t.reader.backToHome,
-                  onPressed: () => popToRoot(context),
-                ),
-                const SizedBox(width: 2),
-                FloatingActionIconButton(
-                  icon: Icons.list_alt_rounded,
-                  tooltip: t.reader.selectChapter,
-                  isEnabled: chapterRefs.isNotEmpty,
-                  onPressed: _selectJumpChapter,
-                ),
-                const SizedBox(width: 2),
-                FloatingActionIconButton(
-                  icon: Icons.tune_rounded,
-                  tooltip: t.reader.settings,
-                  onPressed: _openSettingsPanel,
-                ),
-                divider(),
-                ChapterNavigationButton(
-                  icon: Icons.skip_next_rounded,
-                  tooltip: t.reader.nextChapter,
-                  isEnabled: jumpChapter.haveNext,
-                  onTap: () => _jumpToChapter(false),
-                ),
-              ],
-            ),
+            child: buttons,
           ),
         ),
       ),
@@ -601,6 +603,13 @@ class _CalmCircleIconButtonState extends State<_CalmCircleIconButton> {
   @override
   Widget build(BuildContext context) {
     final c = context.calm;
+    if (c.isClassic) {
+      return IconButton.filledTonal(
+        tooltip: widget.tooltip,
+        icon: Icon(widget.icon),
+        onPressed: widget.isEnabled ? widget.onPressed : null,
+      );
+    }
     final enabled = widget.isEnabled;
     final bg = !enabled
         ? Colors.transparent

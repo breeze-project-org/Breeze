@@ -52,6 +52,7 @@ Widget settingTileIcon(IconData icon) {
   return Builder(
     builder: (context) {
       final c = context.calm;
+      if (c.isClassic) return Icon(icon);
       return Container(
         width: 30,
         height: 30,

@@ -51,6 +51,7 @@ class CalmColors extends ThemeExtension<CalmColors> {
     required this.dangerSoft,
     required this.shadowColor,
     required this.density,
+    this.isClassic = false,
   });
 
   final Color bg;
@@ -74,6 +75,7 @@ class CalmColors extends ThemeExtension<CalmColors> {
   final Color dangerSoft;
   final Color shadowColor;
   final CalmDensity density;
+  final bool isClassic;
 
   bool get isCompact => density == CalmDensity.compact;
 
@@ -358,6 +360,7 @@ class CalmColors extends ThemeExtension<CalmColors> {
     Color? dangerSoft,
     Color? shadowColor,
     CalmDensity? density,
+    bool? isClassic,
   }) {
     return CalmColors(
       bg: bg ?? this.bg,
@@ -381,6 +384,7 @@ class CalmColors extends ThemeExtension<CalmColors> {
       dangerSoft: dangerSoft ?? this.dangerSoft,
       shadowColor: shadowColor ?? this.shadowColor,
       density: density ?? this.density,
+      isClassic: isClassic ?? this.isClassic,
     );
   }
 
@@ -409,6 +413,7 @@ class CalmColors extends ThemeExtension<CalmColors> {
       dangerSoft: Color.lerp(dangerSoft, other.dangerSoft, t)!,
       shadowColor: Color.lerp(shadowColor, other.shadowColor, t)!,
       density: t < 0.5 ? density : other.density,
+      isClassic: t < 0.5 ? isClassic : other.isClassic,
     );
   }
 }
@@ -458,6 +463,49 @@ class CalmTheme {
           const ['Noto Sans CJK SC', 'HarmonyOS Sans SC', 'MiSans'],
         );
     }
+  }
+
+  static ThemeData classic({
+    required ColorScheme scheme,
+    required TextTheme Function(TextTheme) textThemeTransform,
+    bool isAmoled = false,
+    bool disableSplash = false,
+  }) {
+    final dark = scheme.brightness == Brightness.dark;
+    final base = dark ? ThemeData.dark() : ThemeData.light();
+    final background = dark && isAmoled ? Colors.black : scheme.surface;
+    final colors = CalmColors.resolve(brightness: scheme.brightness).copyWith(
+      isClassic: true,
+      bg: background,
+      surface: scheme.surfaceContainer,
+      surface2: scheme.surfaceContainerHighest,
+      surfaceHover: scheme.surfaceContainerHigh,
+      border: scheme.outlineVariant,
+      borderStrong: scheme.outline,
+      text: scheme.onSurface,
+      text2: scheme.onSurfaceVariant,
+      text3: scheme.onSurfaceVariant,
+      accent: scheme.primary,
+      accentFg: scheme.onPrimary,
+      accentSoft: scheme.primaryContainer,
+      accentBorder: scheme.primary,
+      danger: scheme.error,
+      dangerSoft: scheme.errorContainer,
+    );
+    return base.copyWith(
+      primaryColor: scheme.primary,
+      colorScheme: scheme,
+      scaffoldBackgroundColor: background,
+      canvasColor: scheme.surfaceContainer,
+      cardColor: scheme.surfaceContainer,
+      chipTheme: ChipThemeData(backgroundColor: scheme.surface),
+      dialogTheme: DialogThemeData(backgroundColor: scheme.surfaceContainer),
+      tabBarTheme: const TabBarThemeData(dividerColor: Colors.transparent),
+      splashFactory: disableSplash ? NoSplash.splashFactory : null,
+      textTheme: textThemeTransform(base.textTheme),
+      primaryTextTheme: textThemeTransform(base.primaryTextTheme),
+      extensions: [colors],
+    );
   }
 
   static ThemeData build({

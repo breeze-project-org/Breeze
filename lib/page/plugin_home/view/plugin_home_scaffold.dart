@@ -226,6 +226,60 @@ class _PluginHomeScaffoldState extends State<PluginHomeScaffold>
               ? pluginMeta.name
               : widget.pageTitle;
 
+          if (c.isClassic) {
+            return Scaffold(
+              appBar: AppBar(
+                titleSpacing: hasTabBar ? 0 : null,
+                title: hasTabBar
+                    ? TabBar(
+                        controller: _tabController,
+                        isScrollable: true,
+                        tabAlignment: TabAlignment.start,
+                        tabs: [for (final tab in tabs) Tab(text: tab.title)],
+                      )
+                    : InkWell(
+                        onTap: () => _openSelector(context, state),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Flexible(
+                              child: Text(
+                                pluginLabel,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            const Icon(Icons.arrow_drop_down),
+                          ],
+                        ),
+                      ),
+                actions: [
+                  if (activeTab != null)
+                    ..._buildActions(context, state, activeTab, activeIndex),
+                  IconButton(
+                    tooltip: t.discover.search,
+                    icon: const Icon(Icons.search),
+                    onPressed: () => _search(context, state),
+                  ),
+                  const SizedBox(width: 8),
+                ],
+              ),
+              body: _buildBody(
+                context,
+                state,
+                tabs: tabs,
+                activeIndex: activeIndex,
+              ),
+              floatingActionButtonLocation: leftHandMode
+                  ? FloatingActionButtonLocation.startFloat
+                  : FloatingActionButtonLocation.endFloat,
+              floatingActionButton: FloatingActionButton(
+                heroTag: null,
+                tooltip: widget.selectorTitle,
+                onPressed: () => _openSelector(context, state),
+                child: const Icon(Icons.extension_outlined),
+              ),
+            );
+          }
           return Scaffold(
             backgroundColor: c.bg,
             body: SafeArea(

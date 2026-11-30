@@ -121,6 +121,7 @@
     "languageZhCn": "简体中文 (zh_CN)",
     "languageEnUs": "English (en_US)",
     "languageChangedRestartHint": "Language setting saved. Restart the app for changes to fully take effect.",
+    "classicInterface": "Classic interface",
     "dynamicColor": "Dynamic color",
     "dynamicColorSubtitle": "Extract primary color from content automatically",
     "fontSettings": "Font settings",

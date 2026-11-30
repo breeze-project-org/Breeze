@@ -461,6 +461,9 @@ class Translations$settings$zh_CN {
 	/// zh-CN: '语言设置已保存，重启应用后全部生效'
 	String get languageChangedRestartHint => '语言设置已保存，重启应用后全部生效';
 
+	/// zh-CN: '经典界面'
+	String get classicInterface => '经典界面';
+
 	/// zh-CN: '动态取色'
 	String get dynamicColor => '动态取色';
 
@@ -4632,6 +4635,7 @@ extension on Translations {
 			'settings.languageZhCn' => '简体中文 (zh_CN)',
 			'settings.languageEnUs' => 'English (en_US)',
 			'settings.languageChangedRestartHint' => '语言设置已保存，重启应用后全部生效',
+			'settings.classicInterface' => '经典界面',
 			'settings.dynamicColor' => '动态取色',
 			'settings.dynamicColorSubtitle' => '开启后自动提取内容主色',
 			'settings.fontSettings' => '字体设置',
@@ -5031,9 +5035,9 @@ extension on Translations {
 			'comicEdit.selectAll' => '全选',
 			'comicEdit.clearSelection' => '取消选择',
 			'comicEdit.reorderHint' => '长按拖动排序',
-			'comicEdit.saveSuccess' => '已保存',
 			_ => null,
 		} ?? switch (path) {
+			'comicEdit.saveSuccess' => '已保存',
 			'comicEdit.coverUpdated' => '封面已更新',
 			'comicEdit.chapterAdded' => '章节已新增',
 			'comicEdit.chapterRenamed' => '章节已重命名',
@@ -5545,9 +5549,9 @@ extension on Translations {
 			'realSr.modeQuality' => '质量优先',
 			'realSr.noiseConservative' => '保守',
 			'realSr.noise0' => '无降噪',
-			'realSr.noise1' => '降噪 1',
 			_ => null,
 		} ?? switch (path) {
+			'realSr.noise1' => '降噪 1',
 			'realSr.noise2' => '降噪 2',
 			'realSr.noise3' => '降噪 3',
 			'realSr.variantWaifu2xAnime' => 'waifu2x upconv 动漫',

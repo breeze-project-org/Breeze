@@ -11,6 +11,9 @@ class CalmSwitch extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.calm;
+    if (c.isClassic) {
+      return Switch(value: value, onChanged: onChanged);
+    }
     final enabled = onChanged != null;
     return MouseRegion(
       cursor: enabled ? SystemMouseCursors.click : SystemMouseCursors.basic,

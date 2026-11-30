@@ -1402,6 +1402,26 @@ class _SectionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (context.calm.isClassic) {
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (title != null) ...[
+              Text(
+                title!,
+                style: Theme.of(context).textTheme.titleLarge
+                    ?.copyWith(fontWeight: FontWeight.w800),
+              ),
+              const SizedBox(height: 12),
+            ],
+            child,
+          ],
+        ),
+      );
+    }
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: SizedBox(
@@ -1726,6 +1746,20 @@ class _ReadActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (context.calm.isClassic) {
+      return FloatingActionButton.extended(
+        heroTag: null,
+        onPressed: onPressed,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        icon: Icon(
+          hasHistory ? Icons.history_rounded : Icons.menu_book_rounded,
+          size: 18,
+        ),
+        label: Text(
+          hasHistory ? t.comicInfo.continueRead : t.comicInfo.startRead,
+        ),
+      );
+    }
     // 轻盈浮空胶囊：不用 FloatingActionButton，也就没有 Hero tag 撞车问题
     // （从带 FAB 的页面 push 进来时旧路由共享默认 tag 会抛错）。
     return CalmButton(

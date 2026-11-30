@@ -184,6 +184,36 @@ class CalmNavRail extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.calm;
+    if (c.isClassic && fullHeight && items.length >= 2) {
+      return SafeArea(
+        right: false,
+        child: Column(
+          children: [
+            Expanded(
+              child: NavigationRail(
+                scrollable: true,
+                labelType: NavigationRailLabelType.all,
+                selectedIndex: currentIndex,
+                onDestinationSelected: onChanged,
+                destinations: [
+                  for (final item in items)
+                    NavigationRailDestination(
+                      icon: Icon(item.icon),
+                      selectedIcon: Icon(item.activeIcon ?? item.icon),
+                      label: Text(item.label),
+                    ),
+                ],
+              ),
+            ),
+            if (footer != null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: footer,
+              ),
+          ],
+        ),
+      );
+    }
     final radius =
         borderRadius ?? (fullHeight ? null : BorderRadius.circular(16));
     // 铺满模式下侧栏贴合屏幕边缘，需避开状态栏、底栏与左侧刘海/挖孔安全区，

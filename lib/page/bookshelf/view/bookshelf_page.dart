@@ -337,6 +337,59 @@ class _BookshelfPageContentState extends State<_BookshelfPageContent>
 
   /// 顶栏胶囊分段切换器：`c.surface2` 轨道 + `c.surface` 浮起选中段。
   Widget _buildSleekTabs() {
+    if (context.calm.isClassic) {
+      return Container(
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.surfaceContainerHighest
+              .withValues(alpha: 0.5),
+          borderRadius: BorderRadius.circular(20),
+        ),
+        padding: const EdgeInsets.all(4),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: List.generate(_labels.length, (index) {
+            final isSelected = _currentIndex == index;
+            return GestureDetector(
+              onTap: () => _onTabChanged(index),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 180),
+                curve: Curves.easeOutCubic,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 6,
+                ),
+                decoration: BoxDecoration(
+                  color: isSelected
+                      ? Theme.of(context).colorScheme.surface
+                      : Colors.transparent,
+                  borderRadius: BorderRadius.circular(16),
+                  boxShadow: isSelected
+                      ? [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.05),
+                            blurRadius: 4,
+                            offset: const Offset(0, 1),
+                          ),
+                        ]
+                      : [],
+                ),
+                child: Text(
+                  _labels[index],
+                  style: TextStyle(
+                    fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
+                    fontSize: 14,
+                    color: isSelected
+                        ? Theme.of(context).colorScheme.onSurface
+                        : Theme.of(context).colorScheme.onSurface
+                              .withValues(alpha: 0.6),
+                  ),
+                ),
+              ),
+            );
+          }),
+        ),
+      );
+    }
     final options = <({int value, String label, IconData? icon})>[
       for (var i = 0; i < _labels.length; i++)
         (value: i, label: _labels[i], icon: null),

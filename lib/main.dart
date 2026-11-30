@@ -894,24 +894,39 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
 
           return _buildDynamicColor(
             builder: (ColorScheme? lightDynamic, ColorScheme? darkDynamic) {
-              // 动态取色可用时直接用系统主色，否则回退到用户自定义主题色。
-              final lightSeed =
-                  (globalSettingState.dynamicColor &&
-                      !isOhos &&
-                      lightDynamic != null)
-                  ? lightDynamic.primary
-                  : globalSettingState.seedColor;
-              final darkSeed =
-                  (globalSettingState.dynamicColor &&
-                      !isOhos &&
-                      darkDynamic != null)
-                  ? darkDynamic.primary
-                  : globalSettingState.seedColor;
-
-              // CalmTheme 自己按平台注入中文字体（含 Linux Noto Sans CJK SC），
-              // 这里只负责挂载用户在 FontProfileController 选的自定义字体。
-              TextTheme withConfiguredFonts(TextTheme base) =>
-                  FontProfileController.instance.applyToTextTheme(base);
+              ThemeData buildTheme(
+                Brightness brightness,
+                ColorScheme? dynamicScheme,
+              ) {
+                final scheme = globalSettingState.dynamicColor && !isOhos
+                    ? dynamicScheme
+                    : null;
+                final seed = scheme?.primary ?? globalSettingState.seedColor;
+                final amoled =
+                    brightness == Brightness.dark &&
+                    globalSettingState.isAMOLED;
+                final applyFonts =
+                    FontProfileController.instance.applyToTextTheme;
+                if (globalSettingState.classicInterface) {
+                  return CalmTheme.classic(
+                    scheme:
+                        scheme ??
+                        ColorScheme.fromSeed(
+                          seedColor: seed,
+                          brightness: brightness,
+                        ),
+                    isAmoled: amoled,
+                    disableSplash: globalSettingState.eInkSetting.enabled,
+                    textThemeTransform: applyFonts,
+                  );
+                }
+                return CalmTheme.build(
+                  brightness: brightness,
+                  seedColor: seed,
+                  isAmoled: amoled,
+                  textThemeTransform: applyFonts,
+                );
+              }
 
               return MaterialApp.router(
                 routerConfig: appRouter.config(
@@ -982,18 +997,8 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                 themeMode: globalSettingState.themeMode,
                 supportedLocales: AppLocaleUtils.supportedLocales,
                 localizationsDelegates: GlobalMaterialLocalizations.delegates,
-                theme: CalmTheme.build(
-                  brightness: Brightness.light,
-                  seedColor: lightSeed,
-                  textThemeTransform: withConfiguredFonts,
-                ),
-                // 墨水屏：CalmTheme 默认已是 NoSplash，不会在 EPD 上留残影。
-                darkTheme: CalmTheme.build(
-                  brightness: Brightness.dark,
-                  seedColor: darkSeed,
-                  isAmoled: globalSettingState.isAMOLED,
-                  textThemeTransform: withConfiguredFonts,
-                ),
+                theme: buildTheme(Brightness.light, lightDynamic),
+                darkTheme: buildTheme(Brightness.dark, darkDynamic),
               );
             },
           );

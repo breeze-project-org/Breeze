@@ -180,6 +180,7 @@ bool get defaultShowScrollbar => isDesktopScrollbarPlatform;
 abstract class GlobalSettingState with _$GlobalSettingState {
   const factory GlobalSettingState({
     @Default(false) bool dynamicColor,
+    @Default(false) bool classicInterface,
     @Default(ThemeMode.system) ThemeMode themeMode,
     @Default(true) bool isAMOLED,
     @ColorConverter() @Default(Color(0xFFEF5350)) Color seedColor,

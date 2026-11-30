@@ -233,6 +233,7 @@ class _Translations$settings$en_US extends Translations$settings$zh_CN {
 	@override String get languageZhCn => '简体中文 (zh_CN)';
 	@override String get languageEnUs => 'English (en_US)';
 	@override String get languageChangedRestartHint => 'Language setting saved. Restart the app for changes to fully take effect.';
+	@override String get classicInterface => 'Classic interface';
 	@override String get dynamicColor => 'Dynamic color';
 	@override String get dynamicColorSubtitle => 'Extract primary color from content automatically';
 	@override String get fontSettings => 'Font settings';
@@ -1896,6 +1897,7 @@ extension on TranslationsEnUs {
 			'settings.languageZhCn' => '简体中文 (zh_CN)',
 			'settings.languageEnUs' => 'English (en_US)',
 			'settings.languageChangedRestartHint' => 'Language setting saved. Restart the app for changes to fully take effect.',
+			'settings.classicInterface' => 'Classic interface',
 			'settings.dynamicColor' => 'Dynamic color',
 			'settings.dynamicColorSubtitle' => 'Extract primary color from content automatically',
 			'settings.fontSettings' => 'Font settings',
@@ -2295,9 +2297,9 @@ extension on TranslationsEnUs {
 			'comicEdit.selectAll' => 'Select all',
 			'comicEdit.clearSelection' => 'Clear selection',
 			'comicEdit.reorderHint' => 'Long-press and drag to reorder',
-			'comicEdit.saveSuccess' => 'Saved',
 			_ => null,
 		} ?? switch (path) {
+			'comicEdit.saveSuccess' => 'Saved',
 			'comicEdit.coverUpdated' => 'Cover updated',
 			'comicEdit.chapterAdded' => 'Chapter added',
 			'comicEdit.chapterRenamed' => 'Chapter renamed',
@@ -2809,9 +2811,9 @@ extension on TranslationsEnUs {
 			'realSr.noiseConservative' => 'Conservative',
 			'realSr.noise0' => 'No denoise',
 			'realSr.noise1' => 'Denoise 1',
-			'realSr.noise2' => 'Denoise 2',
 			_ => null,
 		} ?? switch (path) {
+			'realSr.noise2' => 'Denoise 2',
 			'realSr.noise3' => 'Denoise 3',
 			'realSr.variantWaifu2xAnime' => 'waifu2x upconv anime',
 			'realSr.variantRealCuganDenoise' => ({required Object noise}) => 'Real-CUGAN denoise ${noise}',
