@@ -106,4 +106,42 @@ void main() {
       findsNothing,
     );
   });
+
+  testWidgets('经典设置以旧版顺序平铺，桌面首屏可达调试入口', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(1250, 668);
+    addTearDown(tester.view.reset);
+    final cubit = _TestGlobalSettingCubit()
+      ..updateState((state) => state.copyWith(classicInterface: true));
+    addTearDown(cubit.close);
+    await tester.pumpWidget(
+      BlocProvider<GlobalSettingCubit>.value(
+        value: cubit,
+        child: MaterialApp(
+          theme: CalmTheme.classic(
+            scheme: ColorScheme.fromSeed(seedColor: Colors.blue),
+            textThemeTransform: (textTheme) => textTheme,
+          ),
+          home: const GlobalSettingPage(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(CalmCard), findsNothing);
+    final titles = tester
+        .widgetList<ListTile>(find.byType(ListTile))
+        .map((tile) => (tile.title! as Text).data);
+    expect(titles, [
+      t.settings.appearance,
+      t.reader.settings,
+      t.settings.contentAndNetwork,
+      t.settings.appBehavior,
+      t.settings.eink,
+      t.settings.bookshelf,
+      t.settings.storage,
+      if (find.text(t.settings.realSr).evaluate().isNotEmpty) t.settings.realSr,
+      t.settings.debug,
+    ]);
+    expect(find.text(t.settings.debug).hitTestable(), findsOneWidget);
+  });
 }
