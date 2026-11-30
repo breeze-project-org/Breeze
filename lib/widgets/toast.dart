@@ -35,6 +35,21 @@ class ToastEvent {
     required this.message,
     required this.duration,
   });
+
+  void showClassic(BuildContext context) {
+    _showToastification(
+      context: context,
+      title: title,
+      message: message,
+      duration: duration,
+      type: switch (type) {
+        ToastType.info => ToastificationType.info,
+        ToastType.success => ToastificationType.success,
+        ToastType.warning => ToastificationType.warning,
+        ToastType.error => ToastificationType.error,
+      },
+    );
+  }
 }
 
 void showInfoToast(

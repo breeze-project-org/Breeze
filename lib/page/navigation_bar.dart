@@ -548,21 +548,23 @@ class _NavigationBarState extends State<NavigationBar> {
     _lastToastEvent = toastEvent;
     _lastToastShownAt = now;
 
-    final tone = switch (event.type) {
-      ToastType.success => CalmTone.success,
-      ToastType.error => CalmTone.danger,
-      ToastType.warning => CalmTone.warning,
-      ToastType.info => CalmTone.info,
-    };
-
     if (event.message.runes.length < 30) {
+      if (context.calm.isClassic) {
+        event.showClassic(context);
+        return;
+      }
       // 有独立标题时标题在上、正文在下；否则把正文当成标题，避免重复两遍。
       final hasTitle = event.title != null && event.title!.trim().isNotEmpty;
       CalmToast.show(
         context,
         title: hasTitle ? event.title! : event.message,
         description: hasTitle ? event.message : null,
-        tone: tone,
+        tone: switch (event.type) {
+          ToastType.success => CalmTone.success,
+          ToastType.error => CalmTone.danger,
+          ToastType.warning => CalmTone.warning,
+          ToastType.info => CalmTone.info,
+        },
         duration: event.duration,
       );
     } else {
