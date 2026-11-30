@@ -149,6 +149,7 @@ class CalmPageScaffold extends StatelessWidget {
     this.actions = const [],
     this.maxContentWidth = 840,
     this.floatingActionButton,
+    this.avoidBottomInset = true,
   });
 
   final String title;
@@ -160,6 +161,9 @@ class CalmPageScaffold extends StatelessWidget {
   final double? maxContentWidth;
   final Widget body;
   final Widget? floatingActionButton;
+
+  /// 滚动内容自行处理底部安全间距时可关闭，以便绘制到屏幕底边。
+  final bool avoidBottomInset;
 
   @override
   Widget build(BuildContext context) {
@@ -179,6 +183,7 @@ class CalmPageScaffold extends StatelessWidget {
       backgroundColor: c.bg,
       floatingActionButton: floatingActionButton,
       body: SafeArea(
+        bottom: avoidBottomInset,
         child: Column(
           children: [
             CalmAppBar(
