@@ -105,7 +105,10 @@ class _DiscoverView extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(left: 4, top: 4),
                 child: Text(
-                  t.discover.pluginManagement,
+                  [
+                    t.discover.pluginManagement,
+                    if (plugins.isNotEmpty) plugins.length,
+                  ].join(' · '),
                   style: Theme.of(context).textTheme.titleSmall?.copyWith(
                     color: Theme.of(context).colorScheme.primary,
                     fontWeight: FontWeight.bold,

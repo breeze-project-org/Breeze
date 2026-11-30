@@ -1340,6 +1340,68 @@ class CalmErrorState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.calm;
+    if (c.isClassic) {
+      final hasPrimary = primaryLabel != null && onPrimary != null;
+      return SingleChildScrollView(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(title, style: Theme.of(context).textTheme.titleMedium),
+            if (subtitle != null) Text(subtitle!, textAlign: TextAlign.center),
+            const SizedBox(height: 8),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: SelectableText(
+                    errorDetail,
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.titleLarge
+                        ?.copyWith(fontSize: 20),
+                  ),
+                ),
+                IconButton(
+                  tooltip: MaterialLocalizations.of(context).copyButtonLabel,
+                  icon: const Icon(Icons.copy_outlined),
+                  onPressed: () async {
+                    await Clipboard.setData(ClipboardData(text: errorDetail));
+                    if (context.mounted) onCopied?.call();
+                  },
+                ),
+              ],
+            ),
+            if (hasPrimary || onRetry != null) ...[
+              const SizedBox(height: 20),
+              Wrap(
+                alignment: WrapAlignment.center,
+                spacing: 12,
+                runSpacing: 8,
+                children: [
+                  if (hasPrimary)
+                    FilledButton(
+                      onPressed: onPrimary,
+                      child: Text(primaryLabel!),
+                    ),
+                  if (onRetry != null)
+                    if (hasPrimary)
+                      OutlinedButton.icon(
+                        onPressed: onRetry,
+                        icon: const Icon(Icons.refresh),
+                        label: Text(retryLabel),
+                      )
+                    else
+                      ElevatedButton(
+                        onPressed: onRetry,
+                        child: Text(retryLabel),
+                      ),
+                ],
+              ),
+            ],
+          ],
+        ),
+      );
+    }
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(

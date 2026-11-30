@@ -198,7 +198,17 @@ class _NavigationBarState extends State<NavigationBar> {
     return PersistentTabView(
       context,
       controller: _controller,
-      screens: pageList,
+      // 底栏已占用系统底部安全区，tab 首页的 Scaffold 不应再为它抬高悬浮按钮。
+      screens: [
+        for (final page in pageList)
+          Builder(
+            builder: (context) => MediaQuery.removePadding(
+              context: context,
+              removeBottom: true,
+              child: page,
+            ),
+          ),
+      ],
       items: navBarItems,
       backgroundColor: c.surface,
       // 由组件自身的 PopScope 接收返回事件。此前把 PopScope 包在组件外层，

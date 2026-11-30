@@ -219,7 +219,16 @@ class PluginCard extends StatelessWidget {
                   fontSize: 16,
                 ),
               ),
-              subtitle: isEnabled ? null : Text(t.discover.disabled),
+              subtitle: versionText.isEmpty && isEnabled
+                  ? null
+                  : Text(
+                      [
+                        if (versionText.isNotEmpty) versionText,
+                        if (!isEnabled) t.discover.disabled,
+                      ].join(' · '),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
               trailing: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [

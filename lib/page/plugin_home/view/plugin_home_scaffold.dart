@@ -225,6 +225,15 @@ class _PluginHomeScaffoldState extends State<PluginHomeScaffold>
           final pluginLabel = pluginMeta.name.isNotEmpty
               ? pluginMeta.name
               : widget.pageTitle;
+          final switcher = _FloatingPluginSwitcherPill(
+            pluginId: state.pluginId,
+            label: pluginLabel,
+            iconUrl: pluginMeta.iconUrl,
+            tooltip: widget.selectorTitle,
+            canQuickSwitch: state.candidates.length > 1,
+            onTap: () => _openSelector(context, state),
+            onQuickSwitch: (delta) => _quickSwitchPlugin(state, delta),
+          );
 
           if (c.isClassic) {
             return Scaffold(
@@ -255,11 +264,7 @@ class _PluginHomeScaffoldState extends State<PluginHomeScaffold>
                 actions: [
                   if (activeTab != null)
                     ..._buildActions(context, state, activeTab, activeIndex),
-                  IconButton(
-                    tooltip: t.discover.search,
-                    icon: const Icon(Icons.search),
-                    onPressed: () => _search(context, state),
-                  ),
+                  ..._searchAndRefresh(context, state),
                   const SizedBox(width: 8),
                 ],
               ),
@@ -272,12 +277,7 @@ class _PluginHomeScaffoldState extends State<PluginHomeScaffold>
               floatingActionButtonLocation: leftHandMode
                   ? FloatingActionButtonLocation.startFloat
                   : FloatingActionButtonLocation.endFloat,
-              floatingActionButton: FloatingActionButton(
-                heroTag: null,
-                tooltip: widget.selectorTitle,
-                onPressed: () => _openSelector(context, state),
-                child: const Icon(Icons.extension_outlined),
-              ),
+              floatingActionButton: switcher,
             );
           }
           return Scaffold(
@@ -332,18 +332,7 @@ class _PluginHomeScaffoldState extends State<PluginHomeScaffold>
                                       ),
                                       curve: Curves.easeOut,
                                       opacity: _floatingPillVisible ? 1 : 0,
-                                      child: _FloatingPluginSwitcherPill(
-                                        pluginId: state.pluginId,
-                                        label: pluginLabel,
-                                        iconUrl: pluginMeta.iconUrl,
-                                        tooltip: widget.selectorTitle,
-                                        canQuickSwitch:
-                                            state.candidates.length > 1,
-                                        onTap: () =>
-                                            _openSelector(context, state),
-                                        onQuickSwitch: (delta) =>
-                                            _quickSwitchPlugin(state, delta),
-                                      ),
+                                      child: switcher,
                                     ),
                                   ),
                                 ),
@@ -427,21 +416,26 @@ class _PluginHomeScaffoldState extends State<PluginHomeScaffold>
             ..._buildActions(context, state, activeTab, activeIndex),
             if (activeTab.headerActions.isNotEmpty) const SizedBox(width: 2),
           ],
-          CalmIconButton(
-            icon: Icons.search_rounded,
-            tooltip: t.discover.search,
-            onPressed: () => _search(context, state),
-          ),
-          const SizedBox(width: 6),
-          CalmIconButton(
-            icon: Icons.refresh_rounded,
-            tooltip: t.common.refresh,
-            onPressed: () => _cubit.retry(),
-          ),
+          ..._searchAndRefresh(context, state),
         ],
       ),
     );
   }
+
+  List<Widget> _searchAndRefresh(BuildContext context, PluginHomeState state) =>
+      [
+        CalmIconButton(
+          icon: Icons.search_rounded,
+          tooltip: t.discover.search,
+          onPressed: () => _search(context, state),
+        ),
+        if (!context.calm.isClassic) const SizedBox(width: 6),
+        CalmIconButton(
+          icon: Icons.refresh_rounded,
+          tooltip: t.common.refresh,
+          onPressed: _cubit.retry,
+        ),
+      ];
 
   /// 轻盈横滑分类标签：主色下划线 + 文字色分层，保留 TabController 的手势与联动。
   Widget _buildTabBar(BuildContext context, List<PluginHomeTab> tabs) {
@@ -923,6 +917,23 @@ class _FloatingPluginSwitcherPillState
   Widget build(BuildContext context) {
     final c = context.calm;
     final visualShiftX = (_dragDx * 0.22).clamp(-12.0, 12.0);
+    if (c.isClassic) {
+      return GestureDetector(
+        onHorizontalDragUpdate: widget.canQuickSwitch
+            ? _handleDragUpdate
+            : null,
+        onHorizontalDragEnd: widget.canQuickSwitch ? _handleDragEnd : null,
+        onHorizontalDragCancel: widget.canQuickSwitch
+            ? _handleDragCancel
+            : null,
+        child: FloatingActionButton(
+          heroTag: null,
+          tooltip: widget.tooltip,
+          onPressed: widget.onTap,
+          child: const Icon(Icons.extension_outlined),
+        ),
+      );
+    }
     final bg = _hovered
         ? Color.alphaBlend(c.accent.withValues(alpha: 0.05), c.surface)
         : c.surface;
