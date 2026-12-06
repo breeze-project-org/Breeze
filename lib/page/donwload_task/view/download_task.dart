@@ -94,7 +94,7 @@ class _DownloadTaskViewState extends State<_DownloadTaskView> {
                     ),
                   const SliverToBoxAdapter(child: SizedBox(height: 24)),
                 ],
-              );
+              ).withWindowsWheel();
             },
           );
         },

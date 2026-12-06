@@ -302,7 +302,7 @@ class _BookmarkList extends StatelessWidget {
                 final item = visible[index];
                 return _BookmarkRow(key: ValueKey(item.uniqueKey), item: item);
               },
-            );
+            ).withWindowsWheel();
         }
       },
     );
