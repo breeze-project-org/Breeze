@@ -23,6 +23,7 @@ import 'package:zephyr/platform/eink/eink_refresh.dart';
 import 'package:zephyr/util/context/context_extensions.dart';
 import 'package:zephyr/util/device/responsive.dart';
 import 'package:zephyr/type/enum.dart';
+import 'package:zephyr/service/reader/reader_history_service.dart' show HistorySnapshot;
 import 'package:zephyr/util/platform/platform_compat.dart';
 
 // 自动阅读相关：计时器、暂停/继续、悬浮按钮。

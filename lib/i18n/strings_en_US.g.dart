@@ -809,6 +809,10 @@ class _Translations$comicInfo$en_US extends Translations$comicInfo$zh_CN {
 	@override String get noChapters => 'No chapter information';
 	@override String get chapterList => 'Chapters';
 	@override String get preview => 'Preview';
+	@override String chapterReadPercent({required Object percent}) => 'Chapter ${percent}% read';
+	@override String readChapterCount({required Object count}) => '${count} chapters read';
+	@override String get markUnread => 'Mark as unread';
+	@override String readPercent({required Object percent}) => '${percent}% read';
 	@override String episodeCount({required Object count}) => '${count} Episodes';
 	@override String episodeFallback({required Object index}) => '${index}';
 	@override String episodeLabel({required Object index}) => '${index}';
@@ -2592,6 +2596,10 @@ extension on TranslationsEnUs {
 			'comicInfo.noChapters' => 'No chapter information',
 			'comicInfo.chapterList' => 'Chapters',
 			'comicInfo.preview' => 'Preview',
+			'comicInfo.chapterReadPercent' => ({required Object percent}) => 'Chapter ${percent}% read',
+			'comicInfo.readChapterCount' => ({required Object count}) => '${count} chapters read',
+			'comicInfo.markUnread' => 'Mark as unread',
+			'comicInfo.readPercent' => ({required Object percent}) => '${percent}% read',
 			'comicInfo.episodeCount' => ({required Object count}) => '${count} Episodes',
 			'comicInfo.episodeFallback' => ({required Object index}) => '${index}',
 			'comicInfo.episodeLabel' => ({required Object index}) => '${index}',
@@ -2949,6 +2957,8 @@ extension on TranslationsEnUs {
 			'dataBackup.serverImportSuccess' => 'Server data restored',
 			'dataBackup.title' => 'Data Import/Export',
 			'dataBackup.exportSection' => 'Export',
+			_ => null,
+		} ?? switch (path) {
 			'dataBackup.importSection' => 'Import',
 			'dataBackup.includeDownloads' => 'Include downloaded comics',
 			'dataBackup.includeDownloadsSubtitle' => 'Pack downloaded comic files when exporting',
@@ -2956,8 +2966,6 @@ extension on TranslationsEnUs {
 			'dataBackup.exportDataSubtitle' => 'Pack settings and data into zip',
 			'dataBackup.importData' => 'Import data',
 			'dataBackup.importDataSubtitle' => 'Restore data from zip file',
-			_ => null,
-		} ?? switch (path) {
 			'dataBackup.selectExportDirFailed' => 'Failed to select export directory',
 			'dataBackup.exporting' => 'Exporting, please wait…',
 			'dataBackup.exportSuccess' => 'Export successful',

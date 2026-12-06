@@ -178,16 +178,18 @@ class _CalmButtonState extends State<CalmButton> {
 class CalmIconButton extends StatefulWidget {
   const CalmIconButton({
     super.key,
-    required this.icon,
+    this.icon,
+    this.glyph,
     this.onPressed,
     this.selected = false,
     this.ghost = false,
     this.tooltip,
     this.size,
     this.iconSize,
-  });
+  }) : assert((icon == null) != (glyph == null));
 
-  final IconData icon;
+  final IconData? icon;
+  final Widget? glyph;
   final VoidCallback? onPressed;
   final bool selected;
   final bool ghost;
@@ -247,7 +249,12 @@ class _CalmIconButtonState extends State<CalmIconButton> {
               ),
             ),
             alignment: Alignment.center,
-            child: Icon(widget.icon, size: effectiveIconSize, color: fg),
+            child: widget.glyph == null
+                ? Icon(widget.icon, size: effectiveIconSize, color: fg)
+                : IconTheme(
+                    data: IconThemeData(size: effectiveIconSize, color: fg),
+                    child: widget.glyph!,
+                  ),
           ),
         ),
       ),
