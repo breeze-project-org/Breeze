@@ -1324,7 +1324,7 @@ class RemoteReadPreferenceRepository implements ComicReadPreferenceRepository {
 
 // ---------------------------------------------------------------- 已读章节
 
-class RemoteReadChapterRepository implements ComicReadChapterRepository {
+class RemoteReadChapterRepository extends ComicReadChapterRepository {
   RemoteReadChapterRepository(this.db) : _collection = _build(db);
 
   static _Collection<ComicReadChapter> _build(RemoteDatabase db) =>
@@ -1349,11 +1349,14 @@ class RemoteReadChapterRepository implements ComicReadChapterRepository {
     required String source,
     required String comicId,
   }) async {
-    final rows = await getAll();
-    return <ComicReadChapter>[
-      for (final row in rows)
-        if (row.source == source && row.comicId == comicId) row,
-    ];
+    final chapters = <ComicReadChapter>[];
+    for (var offset = 0; ; offset += _kPageSize) {
+      final rows = await _collection.list(includeDeleted: true, offset: offset);
+      chapters.addAll(rows.where(
+        (row) => row.source == source && row.comicId == comicId,
+      ));
+      if (rows.length < _kPageSize) return chapters;
+    }
   }
 
   @override

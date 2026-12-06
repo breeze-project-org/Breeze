@@ -111,6 +111,9 @@ impl EntitySpec {
         for (name, kind) in self.columns {
             let raw = match object.get(*name) {
                 Some(raw) => to_db_value(raw, *kind)?,
+                // 旧备份中的章节记录均为已读，缺失的进度和总数未知。
+                None if *name == "isRead" => Value::from(1),
+                None if matches!(*name, "readPercent" | "chapterCount") => Value::Null,
                 None => missing_value(*kind),
             };
             params.push(raw);
@@ -209,7 +212,8 @@ pub fn from_db_value(value: &Value, kind: ColumnKind) -> Value {
 pub fn date_millis(value: &Value) -> Option<i64> {
     let ms = match value {
         Value::Number(number) => number.as_i64()?,
-        Value::String(text) => text.parse::<i64>().ok()?,
+        // 旧版服务端直接写入 Dart 的 ISO 时间字符串。
+        Value::String(text) => text.parse::<i64>().ok().or_else(|| iso_to_millis(text))?,
         _ => return None,
     };
     (ms != 0).then_some(ms)
