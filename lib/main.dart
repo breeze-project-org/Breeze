@@ -44,13 +44,13 @@ import 'package:zephyr/platform/desktop/desktop_window.dart';
 import 'package:zephyr/platform/desktop/system_tray.dart';
 import 'package:zephyr/platform/desktop/window_logic.dart';
 import 'package:zephyr/platform/eink/eink_device.dart';
+import 'package:zephyr/page/comic_read/controller/reader_orientation_controller.dart';
 import 'package:zephyr/service/reader/reader_desktop_fullscreen_service.dart';
 import 'package:zephyr/service/startup_database_snapshot_service.dart';
 import 'package:zephyr/src/rust/api/qjs.dart';
 import 'package:zephyr/src/rust/api/simple.dart';
 import 'package:zephyr/src/rust/api/system.dart' as rust_system;
 import 'package:zephyr/ui/ui.dart';
-import 'package:zephyr/util/device/responsive.dart';
 import 'package:zephyr/util/error/error_filter.dart';
 import 'package:zephyr/util/error/uncaught_error_log.dart';
 import 'package:zephyr/util/ohos/platform.dart';
@@ -613,13 +613,9 @@ Future<void> _initServices() async {
   cache.maximumSizeBytes = 200 * 1024 * 1024 * (isWin ? 3 : 1);
   cache.maximumSize = 50 * (isWin ? 3 : 1);
 
-  // 如果是手机的话就固定为只能使用横屏模式
-  if (!isTabletWithOutContext()) {
-    await SystemChrome.setPreferredOrientations([
-      DeviceOrientation.portraitUp,
-      DeviceOrientation.portraitDown,
-    ]);
-  }
+  // 手机默认固定竖屏，平板/大屏不限制方向；若启动早期尚未拿到窗口/显示器尺寸，
+  // 会在首帧与 didChangeMetrics 时再同步一次。
+  await ReaderOrientationController.syncAppOrientation();
 
   _startupStage = '定位数据库目录';
   final dbRoot = await getDbPath();
@@ -836,6 +832,9 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      unawaited(ReaderOrientationController.syncAppOrientation());
+    });
     if (BreezePlatform.isWindows ||
         BreezePlatform.isMacOS ||
         BreezePlatform.isLinux) {
@@ -919,6 +918,12 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
       case _:
         break;
     }
+  }
+
+  @override
+  void didChangeMetrics() {
+    super.didChangeMetrics();
+    unawaited(ReaderOrientationController.syncAppOrientation());
   }
 
   /// 应用级退出请求不一定经过窗口关闭回调，退出前补存一次窗口状态。
