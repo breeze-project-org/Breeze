@@ -592,8 +592,10 @@ Future<void> _initServices() async {
     FlutterForegroundTask.initCommunicationPort();
   }
 
-  // 重采样触控刷新率
-  GestureBinding.instance.resamplingEnabled = true;
+  // 重采样触控刷新率：iOS/iPadOS 下 Flutter 3.50 引擎已同步派发触控事件，
+  // Dart 层固定 60Hz（16.667ms）重采样在 120Hz ProMotion 上易引起
+  // IOSScrollViewFlingVelocityTracker 瞬时速度跳变，因此仅在非 iOS 平台开启。
+  GestureBinding.instance.resamplingEnabled = !BreezePlatform.isIOS;
 
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   SystemChrome.setSystemUIOverlayStyle(
