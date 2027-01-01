@@ -1002,6 +1002,8 @@
     "uuidMismatch": "Plugin id mismatch, install rejected",
     "currentVersion": "Current version $version",
     "alreadyLatest": "Already up to date",
+    "settingsBackup": "Settings backup & restore",
+    "settingsBackupSubtitle": "Export or import plugin settings and stored data",
     "exportSettings": "Export settings",
     "exportSettingsSubtitle": "Export plugin stored data, ID, and version",
     "exportSettingsSuccess": "Plugin settings exported",

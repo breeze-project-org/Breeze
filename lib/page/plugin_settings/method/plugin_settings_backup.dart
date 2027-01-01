@@ -114,10 +114,15 @@ Future<void> overwritePluginStoredData(
   );
 }
 
-String buildPluginSettingsBackupFileName(String pluginRuntimeName) {
-  final sanitized = pluginRuntimeName
-      .trim()
-      .replaceAll(RegExp(r'[^a-zA-Z0-9._-]+'), '_')
+String buildPluginSettingsBackupFileName(
+  String pluginDisplayName, {
+  String fallbackName = 'plugin',
+}) {
+  final raw = pluginDisplayName.trim().isNotEmpty
+      ? pluginDisplayName.trim()
+      : fallbackName.trim();
+  final sanitized = raw
+      .replaceAll(RegExp(r'[<>:"/\\|?*\x00-\x1f]+'), '_')
       .replaceAll(RegExp(r'^_+|_+$'), '');
   final prefix = sanitized.isEmpty ? 'plugin' : sanitized;
   final timestamp = DateTime.now().millisecondsSinceEpoch;

@@ -10,6 +10,23 @@ void main() {
     await LocaleSettings.setLocale(AppLocale.zhCn);
   });
 
+  group('buildPluginSettingsBackupFileName', () {
+    test('使用插件显示名称生成文件名并过滤非法字符', () {
+      final name = buildPluginSettingsBackupFileName('哔咔/漫画:测试*');
+      expect(name, startsWith('哔咔_漫画_测试_settings_'));
+      expect(name, endsWith('.json'));
+    });
+
+    test('显示名称为空时回退到 fallbackName', () {
+      final name = buildPluginSettingsBackupFileName(
+        '   ',
+        fallbackName: 'bika_runtime',
+      );
+      expect(name, startsWith('bika_runtime_settings_'));
+      expect(name, endsWith('.json'));
+    });
+  });
+
   group('PluginSettingsBackupPayload', () {
     test('序列化与反序列化保留 pluginId、pluginVersion 和 data', () {
       const payload = PluginSettingsBackupPayload(
@@ -55,9 +72,8 @@ void main() {
     });
   });
 
-  testWidgets('插件管理卡片渲染导出设置与导入设置并响应点击', (tester) async {
-    var exported = 0;
-    var imported = 0;
+  testWidgets('插件管理卡片渲染设置备份与恢复入口并响应点击', (tester) async {
+    var opened = 0;
 
     await tester.pumpWidget(
       MaterialApp(
@@ -73,11 +89,8 @@ void main() {
             onUpdateDebugConfig: ({required enabled, required url}) async {},
             onConfirmDeletePlugin: () async {},
             onUpdatePlugin: () async {},
-            onExportSettings: () async {
-              exported++;
-            },
-            onImportSettings: () async {
-              imported++;
+            onOpenSettingsBackup: () async {
+              opened++;
             },
             onOpenLoginPage: () async {},
             onOpenDetailPage: () async {},
@@ -88,14 +101,10 @@ void main() {
       ),
     );
 
-    final exportIcon = find.byIcon(Icons.file_upload_outlined);
-    final importIcon = find.byIcon(Icons.file_download_outlined);
-    expect(exportIcon, findsOneWidget);
-    expect(importIcon, findsOneWidget);
+    final backupIcon = find.byIcon(Icons.import_export_rounded);
+    expect(backupIcon, findsOneWidget);
 
-    await tester.tap(exportIcon);
-    await tester.tap(importIcon);
-    expect(exported, 1);
-    expect(imported, 1);
+    await tester.tap(backupIcon);
+    expect(opened, 1);
   });
 }

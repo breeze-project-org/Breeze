@@ -1151,6 +1151,8 @@ class _Translations$plugin$en_US extends Translations$plugin$zh_CN {
 	@override String get uuidMismatch => 'Plugin id mismatch, install rejected';
 	@override String currentVersion({required Object version}) => 'Current version ${version}';
 	@override String get alreadyLatest => 'Already up to date';
+	@override String get settingsBackup => 'Settings backup & restore';
+	@override String get settingsBackupSubtitle => 'Export or import plugin settings and stored data';
 	@override String get exportSettings => 'Export settings';
 	@override String get exportSettingsSubtitle => 'Export plugin stored data, ID, and version';
 	@override String get exportSettingsSuccess => 'Plugin settings exported';
@@ -3044,6 +3046,8 @@ extension on TranslationsEnUs {
 			'plugin.uuidMismatch' => 'Plugin id mismatch, install rejected',
 			'plugin.currentVersion' => ({required Object version}) => 'Current version ${version}',
 			'plugin.alreadyLatest' => 'Already up to date',
+			'plugin.settingsBackup' => 'Settings backup & restore',
+			'plugin.settingsBackupSubtitle' => 'Export or import plugin settings and stored data',
 			'plugin.exportSettings' => 'Export settings',
 			'plugin.exportSettingsSubtitle' => 'Export plugin stored data, ID, and version',
 			'plugin.exportSettingsSuccess' => 'Plugin settings exported',
@@ -3083,10 +3087,10 @@ extension on TranslationsEnUs {
 			'gestureLock.setupHintConfirm' => 'Please draw the same gesture again',
 			'gestureLock.setupErrorMinPoints' => 'Connect at least 4 points',
 			'gestureLock.setupErrorMismatch' => 'Gestures do not match, please set again',
-			'gestureLock.pinHintMinDigits' => 'At least 4 digits',
-			'appBootstrap.initializing' => 'Initializing....',
 			_ => null,
 		} ?? switch (path) {
+			'gestureLock.pinHintMinDigits' => 'At least 4 digits',
+			'appBootstrap.initializing' => 'Initializing....',
 			'appBootstrap.verifyGesture' => 'Please verify gesture password',
 			'appBootstrap.pinVerifyFailed' => 'PIN verification failed',
 			'appBootstrap.unlockCancelled' => 'Unlock cancelled',
@@ -3597,10 +3601,10 @@ extension on TranslationsEnUs {
 			'download.queue' => 'Queue',
 			'download.noCompletedTasks' => 'No completed downloads',
 			'download.sortComicName' => 'Comic title',
-			'download.clearCompletedConfirm' => 'Clear all completed download task records? Downloaded comics and images will not be deleted.',
-			'download.completedCleared' => 'Cleared completed records',
 			_ => null,
 		} ?? switch (path) {
+			'download.clearCompletedConfirm' => 'Clear all completed download task records? Downloaded comics and images will not be deleted.',
+			'download.completedCleared' => 'Cleared completed records',
 			'download.historyDisabledHint' => 'Download history is disabled; completed tasks are cleared automatically',
 			'download.removeGroupRecords' => 'Remove records for this comic',
 			'download.noTasks' => 'No download tasks',

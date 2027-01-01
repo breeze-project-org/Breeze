@@ -1152,6 +1152,8 @@ class Translations$plugin$zh_TW extends Translations$plugin$zh_CN {
 	@override String get uuidMismatch => '插件 id 不一致，無法安裝';
 	@override String currentVersion({required Object version}) => '目前版本 ${version}';
 	@override String get alreadyLatest => '已是最新版本';
+	@override String get settingsBackup => '設定備份與還原';
+	@override String get settingsBackupSubtitle => '匯出或匯入插件的設定與儲存資料';
 	@override String get exportSettings => '匯出設定';
 	@override String get exportSettingsSubtitle => '匯出插件儲存的資料、ID 與版本號';
 	@override String get exportSettingsSuccess => '插件設定匯出成功';
@@ -3046,6 +3048,8 @@ extension on TranslationsZhTw {
 			'plugin.uuidMismatch' => '插件 id 不一致，無法安裝',
 			'plugin.currentVersion' => ({required Object version}) => '目前版本 ${version}',
 			'plugin.alreadyLatest' => '已是最新版本',
+			'plugin.settingsBackup' => '設定備份與還原',
+			'plugin.settingsBackupSubtitle' => '匯出或匯入插件的設定與儲存資料',
 			'plugin.exportSettings' => '匯出設定',
 			'plugin.exportSettingsSubtitle' => '匯出插件儲存的資料、ID 與版本號',
 			'plugin.exportSettingsSuccess' => '插件設定匯出成功',
@@ -3084,10 +3088,10 @@ extension on TranslationsZhTw {
 			'gestureLock.setupHintFirst' => '請連線至少 4 個點',
 			'gestureLock.setupHintConfirm' => '請再次繪製相同手勢',
 			'gestureLock.setupErrorMinPoints' => '至少連接 4 個點',
-			'gestureLock.setupErrorMismatch' => '兩次手勢不一致，請重新設定',
-			'gestureLock.pinHintMinDigits' => '至少 4 位數',
 			_ => null,
 		} ?? switch (path) {
+			'gestureLock.setupErrorMismatch' => '兩次手勢不一致，請重新設定',
+			'gestureLock.pinHintMinDigits' => '至少 4 位數',
 			'appBootstrap.initializing' => '初始化中...',
 			'appBootstrap.verifyGesture' => '請驗證手勢密碼',
 			'appBootstrap.pinVerifyFailed' => 'PIN 驗證未通過',
@@ -3598,10 +3602,10 @@ extension on TranslationsZhTw {
 			'download.taskStartFailed' => ({required Object error}) => '下載任務啟動失敗，${error}',
 			'download.queue' => '下載佇列',
 			'download.noCompletedTasks' => '尚無已完成任務',
-			'download.sortComicName' => '漫畫名稱',
-			'download.clearCompletedConfirm' => '確定清除所有已完成的下載任務紀錄嗎？不會刪除書架中的漫畫或已下載的圖片。',
 			_ => null,
 		} ?? switch (path) {
+			'download.sortComicName' => '漫畫名稱',
+			'download.clearCompletedConfirm' => '確定清除所有已完成的下載任務紀錄嗎？不會刪除書架中的漫畫或已下載的圖片。',
 			'download.completedCleared' => '已清除已完成紀錄',
 			'download.historyDisabledHint' => '已關閉保留下載紀錄，任務完成後將自動清除',
 			'download.removeGroupRecords' => '移除該漫畫的紀錄',

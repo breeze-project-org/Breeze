@@ -1003,6 +1003,8 @@
     "uuidMismatch": "插件 id 不一致，無法安裝",
     "currentVersion": "目前版本 $version",
     "alreadyLatest": "已是最新版本",
+    "settingsBackup": "設定備份與還原",
+    "settingsBackupSubtitle": "匯出或匯入插件的設定與儲存資料",
     "exportSettings": "匯出設定",
     "exportSettingsSubtitle": "匯出插件儲存的資料、ID 與版本號",
     "exportSettingsSuccess": "插件設定匯出成功",

@@ -30,8 +30,7 @@ class PluginSettingsContent extends StatelessWidget {
     required this.onOpenDetailPage,
     required this.onCommitField,
     required this.onRunAction,
-    this.onExportSettings,
-    this.onImportSettings,
+    this.onOpenSettingsBackup,
     this.onRetryLoad,
     this.onRetryLoadUserInfo,
   });
@@ -54,8 +53,7 @@ class PluginSettingsContent extends StatelessWidget {
   final Future<void> Function(Map<String, dynamic> field, dynamic value)
   onCommitField;
   final Future<void> Function(Map<String, dynamic> action) onRunAction;
-  final Future<void> Function()? onExportSettings;
-  final Future<void> Function()? onImportSettings;
+  final Future<void> Function()? onOpenSettingsBackup;
 
   @override
   Widget build(BuildContext context) {
@@ -447,19 +445,12 @@ class PluginSettingsContent extends StatelessWidget {
           icon: Icons.system_update_alt_rounded,
           onTap: deleted ? null : () => onUpdatePlugin(),
         ),
-        if (onExportSettings != null)
+        if (onOpenSettingsBackup != null)
           PluginSettingsFieldRow(
-            title: t.plugin.exportSettings,
-            subtitle: t.plugin.exportSettingsSubtitle,
-            icon: Icons.file_upload_outlined,
-            onTap: deleted ? null : () => onExportSettings!(),
-          ),
-        if (onImportSettings != null)
-          PluginSettingsFieldRow(
-            title: t.plugin.importSettings,
-            subtitle: t.plugin.importSettingsSubtitle,
-            icon: Icons.file_download_outlined,
-            onTap: deleted ? null : () => onImportSettings!(),
+            title: t.plugin.settingsBackup,
+            subtitle: t.plugin.settingsBackupSubtitle,
+            icon: Icons.import_export_rounded,
+            onTap: deleted ? null : () => onOpenSettingsBackup!(),
           ),
         settingSwitchTile(
           icon: Icons.bug_report_outlined,

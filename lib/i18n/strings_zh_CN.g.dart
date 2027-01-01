@@ -3124,6 +3124,12 @@ class Translations$plugin$zh_CN {
 	/// zh-CN: '已是最新版本'
 	String get alreadyLatest => '已是最新版本';
 
+	/// zh-CN: '设置备份与恢复'
+	String get settingsBackup => '设置备份与恢复';
+
+	/// zh-CN: '导出或导入插件的设置与存储数据'
+	String get settingsBackupSubtitle => '导出或导入插件的设置与存储数据';
+
 	/// zh-CN: '导出设置'
 	String get exportSettings => '导出设置';
 
@@ -6291,6 +6297,8 @@ extension on Translations {
 			'plugin.uuidMismatch' => '插件 id 不一致，无法安装',
 			'plugin.currentVersion' => ({required Object version}) => '当前版本 ${version}',
 			'plugin.alreadyLatest' => '已是最新版本',
+			'plugin.settingsBackup' => '设置备份与恢复',
+			'plugin.settingsBackupSubtitle' => '导出或导入插件的设置与存储数据',
 			'plugin.exportSettings' => '导出设置',
 			'plugin.exportSettingsSubtitle' => '导出插件存储的数据、ID 与版本号',
 			'plugin.exportSettingsSuccess' => '插件设置导出成功',
@@ -6329,10 +6337,10 @@ extension on Translations {
 			'gestureLock.setupHintFirst' => '请连接至少 4 个点',
 			'gestureLock.setupHintConfirm' => '请再次绘制相同手势',
 			'gestureLock.setupErrorMinPoints' => '至少连接 4 个点',
-			'gestureLock.setupErrorMismatch' => '两次手势不一致，请重新设置',
-			'gestureLock.pinHintMinDigits' => '至少 4 位数字',
 			_ => null,
 		} ?? switch (path) {
+			'gestureLock.setupErrorMismatch' => '两次手势不一致，请重新设置',
+			'gestureLock.pinHintMinDigits' => '至少 4 位数字',
 			'appBootstrap.initializing' => '初始化中....',
 			'appBootstrap.verifyGesture' => '请验证手势密码',
 			'appBootstrap.pinVerifyFailed' => 'PIN 验证未通过',
@@ -6843,10 +6851,10 @@ extension on Translations {
 			'download.taskStartFailed' => ({required Object error}) => '下载任务启动失败，${error}',
 			'download.queue' => '下载队列',
 			'download.noCompletedTasks' => '暂无已完成任务',
-			'download.sortComicName' => '漫画名称',
-			'download.clearCompletedConfirm' => '确定清除所有已完成的下载任务记录吗？不会删除书架中的漫画或已下载的图片。',
 			_ => null,
 		} ?? switch (path) {
+			'download.sortComicName' => '漫画名称',
+			'download.clearCompletedConfirm' => '确定清除所有已完成的下载任务记录吗？不会删除书架中的漫画或已下载的图片。',
 			'download.completedCleared' => '已清除已完成记录',
 			'download.historyDisabledHint' => '已关闭保留下载历史，任务完成后将自动清理',
 			'download.removeGroupRecords' => '移除该漫画的记录',
