@@ -457,8 +457,9 @@ class _PluginCommentsScaffoldState
                 );
               }
               return GestureDetector(
-                onTap: () =>
-                    context.pushRoute(FullRouteImageRoute(imagePath: imagePath)),
+                onTap: () => context.pushRoute(
+                  FullRouteImageRoute(imagePath: imagePath),
+                ),
                 child: ClipOval(
                   child: SizedBox(
                     width: size,
@@ -511,7 +512,8 @@ class _PluginCommentsScaffoldState
         hintText: t.comments.postCommentHint,
         prefixIcon: Icons.chat_bubble_outline_rounded,
         clearable: true,
-        onSubmitted: (_) => _submitComposer(posting: posting, notifier: notifier),
+        onSubmitted: (_) =>
+            _submitComposer(posting: posting, notifier: notifier),
       ),
     );
     final send = CalmButton(

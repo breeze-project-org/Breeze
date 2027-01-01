@@ -91,11 +91,15 @@ fn parse_u8_json_array(data_json: &str) -> AnyResult<Vec<u8>> {
 fn extract_bytes_from_js_value(value: QjsValue) -> rquickjs::Result<Vec<u8>> {
     if let Ok(ta) = rquickjs::TypedArray::<u8>::from_value(value.clone()) {
         // SAFETY: No JS code runs while the borrowed slice is immediately copied into a Vec<u8>.
-        return Ok(unsafe { ta.as_bytes() }.map(|b| b.to_vec()).unwrap_or_default());
+        return Ok(unsafe { ta.as_bytes() }
+            .map(|b| b.to_vec())
+            .unwrap_or_default());
     }
     if let Some(ab) = rquickjs::ArrayBuffer::from_value(value.clone()) {
         // SAFETY: No JS code runs while the borrowed slice is immediately copied into a Vec<u8>.
-        return Ok(unsafe { ab.as_bytes() }.map(|b| b.to_vec()).unwrap_or_default());
+        return Ok(unsafe { ab.as_bytes() }
+            .map(|b| b.to_vec())
+            .unwrap_or_default());
     }
     if let Some(arr) = rquickjs::Object::from_value(value)?.into_array() {
         return arr.iter::<u8>().collect::<rquickjs::Result<Vec<u8>>>();

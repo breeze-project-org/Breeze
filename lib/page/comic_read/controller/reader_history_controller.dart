@@ -113,10 +113,7 @@ class ReaderHistoryController {
           enableDoublePage && readSetting.doublePageLeadingBlank,
     );
     if (seamless.isSeamlessEnabled) {
-      targetIndex = seamless.resolveHistoryGlobalSlot(
-        targetIndex,
-        readSetting,
-      );
+      targetIndex = seamless.resolveHistoryGlobalSlot(targetIndex, readSetting);
     }
     return targetIndex.clamp(0, totalSlots - 1);
   }

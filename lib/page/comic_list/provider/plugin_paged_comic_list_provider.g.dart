@@ -99,7 +99,7 @@ final class PluginPagedComicListProvider
 }
 
 String _$pluginPagedComicListHash() =>
-    r'e9ef15d47abe362567c4348e814e5ffe7c1752c2';
+    r'ab6f7f64cf9339192c6eca1fa313fc751c32eed7';
 
 /// 分页漫画列表 Notifier（由 `PluginPagedComicListView` 局部 `ProviderScope` 隔离）。
 
