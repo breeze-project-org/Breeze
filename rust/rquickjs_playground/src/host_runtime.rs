@@ -657,7 +657,13 @@ impl HostRuntime {
                             .unwrap_or_else(|| "Promise rejected".to_string())
                     };
 
-                    tracing::warn!("[qjs-unhandled-promise] {}", message);
+                    const MAX_LOG_CHARS: usize = 2048;
+                    if message.chars().count() > MAX_LOG_CHARS {
+                        let truncated: String = message.chars().take(MAX_LOG_CHARS).collect();
+                        tracing::warn!("[qjs-unhandled-promise] {}...(truncated)", truncated);
+                    } else {
+                        tracing::warn!("[qjs-unhandled-promise] {}", message);
+                    }
                 },
             )))
             .await;

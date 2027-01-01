@@ -41,22 +41,180 @@ fn log_queue() -> &'static LogQueue {
         std::thread::Builder::new()
             .name("windcore-stdout-drain".to_string())
             .spawn(move || {
-                let stdout = std::io::stdout();
-                // 锁的粒度是“一个盒子”：写完即放。抱着锁过 `recv` 会把
-                // `stdout.lock()` 永久占住，连测试框架自己的输出都被堵死。
-                for boxed in rx {
-                    let mut handle = stdout.lock();
-                    for chunk in boxed.chunks(STDOUT_CHUNK_BYTES) {
-                        if std::io::Write::write_all(&mut handle, chunk).is_err() {
+                #[cfg(windows)]
+                {
+                    let mut writer = windows_stdout::WindowsStdoutWriter::new();
+                    for boxed in rx {
+                        if !writer.write_chunked(&boxed, STDOUT_CHUNK_BYTES) {
                             return;
                         }
                     }
-                    let _ = std::io::Write::flush(&mut handle);
+                }
+                #[cfg(not(windows))]
+                {
+                    let stdout = std::io::stdout();
+                    // 锁的粒度是“一个盒子”：写完即放。抱着锁过 `recv` 会把
+                    // `stdout.lock()` 永久占住，连测试框架自己的输出都被堵死。
+                    for boxed in rx {
+                        let mut handle = stdout.lock();
+                        for chunk in boxed.chunks(STDOUT_CHUNK_BYTES) {
+                            if std::io::Write::write_all(&mut handle, chunk).is_err() {
+                                return;
+                            }
+                        }
+                        let _ = std::io::Write::flush(&mut handle);
+                    }
                 }
             })
             .expect("failed to spawn stdout drain thread");
         tx
     })
+}
+
+#[cfg(windows)]
+mod windows_stdout {
+    use std::ffi::c_void;
+    use std::io::Write as _;
+    use std::ptr::{null, null_mut};
+
+    const STD_OUTPUT_HANDLE: u32 = -11i32 as u32;
+    const FILE_TYPE_PIPE: u32 = 0x0003;
+    const ERROR_IO_PENDING: u32 = 997;
+
+    #[repr(C)]
+    struct Overlapped {
+        internal: usize,
+        internal_high: usize,
+        offset: u32,
+        offset_high: u32,
+        h_event: *mut c_void,
+    }
+
+    unsafe extern "system" {
+        fn GetStdHandle(nStdHandle: u32) -> *mut c_void;
+        fn GetFileType(hFile: *mut c_void) -> u32;
+        fn CreateEventW(
+            lpEventAttributes: *const c_void,
+            bManualReset: i32,
+            bInitialState: i32,
+            lpName: *const u16,
+        ) -> *mut c_void;
+        fn ResetEvent(hEvent: *mut c_void) -> i32;
+        fn WriteFile(
+            hFile: *mut c_void,
+            lpBuffer: *const u8,
+            nNumberOfBytesToWrite: u32,
+            lpNumberOfBytesWritten: *mut u32,
+            lpOverlapped: *mut Overlapped,
+        ) -> i32;
+        fn GetOverlappedResult(
+            hFile: *mut c_void,
+            lpOverlapped: *mut Overlapped,
+            lpNumberOfBytesTransferred: *mut u32,
+            bWait: i32,
+        ) -> i32;
+        fn GetLastError() -> u32;
+        fn CloseHandle(hObject: *mut c_void) -> i32;
+    }
+
+    /// Windows 异步管道安全写入器：
+    /// 当 stdout 是管道（如 `flutter run` 的 `FILE_FLAG_OVERLAPPED` 管道）时，
+    /// 使用带 `OVERLAPPED` 的 `WriteFile` + `GetOverlappedResult(..., TRUE)`，
+    /// 避免 Rust std 在 `ERROR_IO_PENDING` 时直接 `rtabort`。
+    pub(super) struct WindowsStdoutWriter {
+        pipe_handle: Option<*mut c_void>,
+        event: *mut c_void,
+    }
+
+    impl WindowsStdoutWriter {
+        pub(super) fn new() -> Self {
+            unsafe {
+                let handle = GetStdHandle(STD_OUTPUT_HANDLE);
+                let invalid = (-1isize) as *mut c_void;
+                if !handle.is_null() && handle != invalid && GetFileType(handle) == FILE_TYPE_PIPE {
+                    let event = CreateEventW(null(), 1, 0, null());
+                    if !event.is_null() {
+                        return Self {
+                            pipe_handle: Some(handle),
+                            event,
+                        };
+                    }
+                }
+                Self {
+                    pipe_handle: None,
+                    event: null_mut(),
+                }
+            }
+        }
+
+        pub(super) fn write_chunked(&mut self, data: &[u8], chunk_size: usize) -> bool {
+            if let Some(handle) = self.pipe_handle {
+                for chunk in data.chunks(chunk_size) {
+                    if !self.write_pipe_all(handle, chunk) {
+                        return false;
+                    }
+                }
+                return true;
+            }
+
+            let stdout = std::io::stdout();
+            let mut handle = stdout.lock();
+            for chunk in data.chunks(chunk_size) {
+                if handle.write_all(chunk).is_err() {
+                    return false;
+                }
+            }
+            let _ = handle.flush();
+            true
+        }
+
+        fn write_pipe_all(&mut self, handle: *mut c_void, mut buf: &[u8]) -> bool {
+            while !buf.is_empty() {
+                let to_write = buf.len().min(u32::MAX as usize) as u32;
+                let mut written: u32 = 0;
+                unsafe {
+                    let _ = ResetEvent(self.event);
+                    let mut overlapped = Overlapped {
+                        internal: 0,
+                        internal_high: 0,
+                        offset: 0,
+                        offset_high: 0,
+                        h_event: self.event,
+                    };
+                    let ok = WriteFile(
+                        handle,
+                        buf.as_ptr(),
+                        to_write,
+                        &mut written,
+                        &mut overlapped,
+                    );
+                    if ok == 0 {
+                        if GetLastError() != ERROR_IO_PENDING {
+                            return false;
+                        }
+                        if GetOverlappedResult(handle, &mut overlapped, &mut written, 1) == 0 {
+                            return false;
+                        }
+                    }
+                }
+                if written == 0 {
+                    return false;
+                }
+                buf = &buf[written as usize..];
+            }
+            true
+        }
+    }
+
+    impl Drop for WindowsStdoutWriter {
+        fn drop(&mut self) {
+            if !self.event.is_null() {
+                unsafe {
+                    let _ = CloseHandle(self.event);
+                }
+            }
+        }
+    }
 }
 
 impl<'a> MakeWriter<'a> for ChunkedStdoutMakeWriter {
