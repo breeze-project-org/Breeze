@@ -14,6 +14,7 @@ class I18nHelper {
   /// 新增语言时在这里补充对应的国家/地区代码；未补充时回退到只有 languageCode。
   static const Map<AppLocale, Locale> _flutterLocaleMap = {
     AppLocale.zhCn: Locale('zh', 'CN'),
+    AppLocale.zhTw: Locale('zh', 'TW'),
     AppLocale.enUs: Locale('en', 'US'),
   };
 
@@ -23,10 +24,32 @@ class I18nHelper {
   }
 
   /// 将 Flutter [Locale] 匹配为 [AppLocale]，不匹配时返回 null。
-  ///
-  /// 通过遍历 [AppLocale.values] 实现，新增语言后无需修改此处。
   static AppLocale? toAppLocale(Locale locale) {
     final code = locale.languageCode.toLowerCase();
+    final country = locale.countryCode?.toUpperCase();
+    final script = locale.scriptCode?.toLowerCase();
+
+    // 优先精确匹配 languageCode + countryCode
+    if (country != null && country.isNotEmpty) {
+      for (final appLocale in AppLocale.values) {
+        if (appLocale.languageCode.toLowerCase() == code &&
+            appLocale.countryCode?.toUpperCase() == country) {
+          return appLocale;
+        }
+      }
+    }
+
+    // 中文按 script / 地区区分繁简体
+    if (code == 'zh') {
+      if (script == 'hant' ||
+          country == 'TW' ||
+          country == 'HK' ||
+          country == 'MO') {
+        return AppLocale.zhTw;
+      }
+      return AppLocale.zhCn;
+    }
+
     for (final appLocale in AppLocale.values) {
       if (appLocale.languageCode.toLowerCase() == code) {
         return appLocale;
@@ -36,17 +59,10 @@ class I18nHelper {
   }
 
   /// 尝试从任意 locale 字符串匹配 [AppLocale]。
-  ///
-  /// 新增语言后无需修改此处。
   static AppLocale? parseAppLocale(String? value) {
     if (value == null || value.isEmpty) return null;
-    final languageCode = value.split(RegExp(r'[-_]')).first.toLowerCase();
-    for (final appLocale in AppLocale.values) {
-      if (appLocale.languageCode.toLowerCase() == languageCode) {
-        return appLocale;
-      }
-    }
-    return null;
+    final normalized = value.split('.').first.replaceAll('_', '-');
+    return toAppLocale(localeFromBcp47(normalized));
   }
 
   /// 返回 [AppLocale] 在用户界面中的显示名称。
@@ -55,6 +71,7 @@ class I18nHelper {
   static String displayName(AppLocale locale) {
     return switch (locale) {
       AppLocale.zhCn => t.settings.languageZhCn,
+      AppLocale.zhTw => t.settings.languageZhTw,
       AppLocale.enUs => t.settings.languageEnUs,
     };
   }

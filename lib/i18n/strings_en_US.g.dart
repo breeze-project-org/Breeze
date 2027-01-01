@@ -235,6 +235,7 @@ class _Translations$settings$en_US extends Translations$settings$zh_CN {
 	@override String get languageSubtitle => 'Change app display language';
 	@override String get followSystemLanguage => 'Follow system';
 	@override String get languageZhCn => '简体中文 (zh_CN)';
+	@override String get languageZhTw => '繁體中文 (zh_TW)';
 	@override String get languageEnUs => 'English (en_US)';
 	@override String get languageChangedRestartHint => 'Language setting saved. Restart the app for changes to fully take effect.';
 	@override String get dynamicColor => 'Dynamic color';
@@ -2156,6 +2157,7 @@ extension on TranslationsEnUs {
 			'settings.languageSubtitle' => 'Change app display language',
 			'settings.followSystemLanguage' => 'Follow system',
 			'settings.languageZhCn' => '简体中文 (zh_CN)',
+			'settings.languageZhTw' => '繁體中文 (zh_TW)',
 			'settings.languageEnUs' => 'English (en_US)',
 			'settings.languageChangedRestartHint' => 'Language setting saved. Restart the app for changes to fully take effect.',
 			'settings.dynamicColor' => 'Dynamic color',
@@ -2555,9 +2557,9 @@ extension on TranslationsEnUs {
 			'bookshelf.importExternalStarted' => 'Importing external comic',
 			'bookshelf.importExternalFolder' => 'Choose folder',
 			'bookshelf.importExternalFolderHint' => 'Scan images and archives in a folder',
-			'bookshelf.importExternalArchive' => 'Choose archive',
 			_ => null,
 		} ?? switch (path) {
+			'bookshelf.importExternalArchive' => 'Choose archive',
 			'bookshelf.importExternalArchiveHint' => 'Supports CBZ / CBR / CB7 / CBT',
 			'bookshelf.importExternalCompleted' => ({required Object title, required Object chapters, required Object images}) => 'Imported: ${title} (${chapters} chapters / ${images} pages)',
 			'bookshelf.importUncategorized' => 'Uncategorized',
@@ -3069,9 +3071,9 @@ extension on TranslationsEnUs {
 			'comments.postComment' => 'Post comment',
 			'comments.postCommentHint' => 'Enter comment content',
 			'comments.postReply' => 'Reply',
-			'comments.postReplyHint' => 'Enter reply content',
 			_ => null,
 		} ?? switch (path) {
+			'comments.postReplyHint' => 'Enter reply content',
 			'comments.cancel' => 'Cancel',
 			'comments.confirm' => 'Confirm',
 			'comments.postSuccess' => 'Posted successfully',
@@ -3583,9 +3585,9 @@ extension on TranslationsEnUs {
 			'download.cancelAll' => 'Cancel all',
 			'download.cancelAllConfirm' => ({required Object count}) => 'Cancel all ${count} download tasks? Completed chapters will not be deleted.',
 			'download.cancelGroup' => 'Cancel all tasks for this comic',
-			'download.cancelGroupConfirm' => ({required Object count, required Object comicName}) => 'Cancel all ${count} download tasks for ${comicName}? Completed chapters will not be deleted.',
 			_ => null,
 		} ?? switch (path) {
+			'download.cancelGroupConfirm' => ({required Object count, required Object comicName}) => 'Cancel all ${count} download tasks for ${comicName}? Completed chapters will not be deleted.',
 			'download.cancelSelectedConfirm' => ({required Object count}) => 'Cancel downloading the ${count} selected chapters?',
 			'download.tasksCancelled' => 'Download tasks cancelled',
 			'download.paused' => 'Paused',

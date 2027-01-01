@@ -3,10 +3,10 @@
 /// Source: lib/i18n
 /// To regenerate, run: `dart run slang`
 ///
-/// Locales: 2
-/// Strings: 3211 (1605 per locale)
+/// Locales: 3
+/// Strings: 4820 (1606 per locale)
 ///
-/// Built on 2026-12-27 at 12:01 UTC
+/// Built on 2027-01-01 at 03:32 UTC
 
 // coverage:ignore-file
 // ignore_for_file: type=lint, unused_import
@@ -19,6 +19,7 @@ import 'package:slang_flutter/slang_flutter.dart';
 export 'package:slang_flutter/slang_flutter.dart';
 
 import 'strings_en_US.g.dart' deferred as l_en_US;
+import 'strings_zh_TW.g.dart' deferred as l_zh_TW;
 part 'strings_zh_CN.g.dart';
 
 /// Supported locales.
@@ -29,7 +30,8 @@ part 'strings_zh_CN.g.dart';
 /// - if (LocaleSettings.currentLocale == AppLocale.zhCn) // locale check
 enum AppLocale with BaseAppLocale<AppLocale, Translations> {
 	zhCn(languageCode: 'zh', countryCode: 'CN'),
-	enUs(languageCode: 'en', countryCode: 'US');
+	enUs(languageCode: 'en', countryCode: 'US'),
+	zhTw(languageCode: 'zh', countryCode: 'TW');
 
 	const AppLocale({
 		required this.languageCode,
@@ -61,6 +63,13 @@ enum AppLocale with BaseAppLocale<AppLocale, Translations> {
 					cardinalResolver: cardinalResolver,
 					ordinalResolver: ordinalResolver,
 				);
+			case AppLocale.zhTw:
+				await l_zh_TW.loadLibrary();
+				return l_zh_TW.TranslationsZhTw(
+					overrides: overrides,
+					cardinalResolver: cardinalResolver,
+					ordinalResolver: ordinalResolver,
+				);
 		}
 	}
 
@@ -79,6 +88,12 @@ enum AppLocale with BaseAppLocale<AppLocale, Translations> {
 				);
 			case AppLocale.enUs:
 				return l_en_US.TranslationsEnUs(
+					overrides: overrides,
+					cardinalResolver: cardinalResolver,
+					ordinalResolver: ordinalResolver,
+				);
+			case AppLocale.zhTw:
+				return l_zh_TW.TranslationsZhTw(
 					overrides: overrides,
 					cardinalResolver: cardinalResolver,
 					ordinalResolver: ordinalResolver,
