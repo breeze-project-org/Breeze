@@ -1152,6 +1152,20 @@ class Translations$plugin$zh_TW extends Translations$plugin$zh_CN {
 	@override String get uuidMismatch => '插件 id 不一致，無法安裝';
 	@override String currentVersion({required Object version}) => '目前版本 ${version}';
 	@override String get alreadyLatest => '已是最新版本';
+	@override String get exportSettings => '匯出設定';
+	@override String get exportSettingsSubtitle => '匯出插件儲存的資料、ID 與版本號';
+	@override String get exportSettingsSuccess => '插件設定匯出成功';
+	@override String exportSettingsSavedTo({required Object path}) => '已儲存至：${path}';
+	@override String exportSettingsFailed({required Object error}) => '匯出插件設定失敗：${error}';
+	@override String get importSettings => '匯入設定';
+	@override String get importSettingsSubtitle => '從備份檔案還原插件設定與儲存資料';
+	@override String get importSettingsConfirmTitle => '匯入插件設定';
+	@override String get importSettingsOverwriteWarning => '匯入設定將會覆蓋目前插件先前儲存的所有資料，是否繼續？';
+	@override String importSettingsIdMismatchWarning({required Object importedId, required Object currentId}) => '插件 ID 不一致：檔案為 ${importedId}，目前為 ${currentId}。';
+	@override String importSettingsVersionMismatchWarning({required Object importedVersion, required Object currentVersion}) => '插件版本不一致：檔案為 ${importedVersion}，目前為 ${currentVersion}。';
+	@override String get importSettingsInvalidFile => '無效的插件設定檔案';
+	@override String get importSettingsSuccess => '插件設定匯入成功';
+	@override String importSettingsFailed({required Object error}) => '匯入插件設定失敗：${error}';
 }
 
 // Path: gestureLock
@@ -3032,6 +3046,20 @@ extension on TranslationsZhTw {
 			'plugin.uuidMismatch' => '插件 id 不一致，無法安裝',
 			'plugin.currentVersion' => ({required Object version}) => '目前版本 ${version}',
 			'plugin.alreadyLatest' => '已是最新版本',
+			'plugin.exportSettings' => '匯出設定',
+			'plugin.exportSettingsSubtitle' => '匯出插件儲存的資料、ID 與版本號',
+			'plugin.exportSettingsSuccess' => '插件設定匯出成功',
+			'plugin.exportSettingsSavedTo' => ({required Object path}) => '已儲存至：${path}',
+			'plugin.exportSettingsFailed' => ({required Object error}) => '匯出插件設定失敗：${error}',
+			'plugin.importSettings' => '匯入設定',
+			'plugin.importSettingsSubtitle' => '從備份檔案還原插件設定與儲存資料',
+			'plugin.importSettingsConfirmTitle' => '匯入插件設定',
+			'plugin.importSettingsOverwriteWarning' => '匯入設定將會覆蓋目前插件先前儲存的所有資料，是否繼續？',
+			'plugin.importSettingsIdMismatchWarning' => ({required Object importedId, required Object currentId}) => '插件 ID 不一致：檔案為 ${importedId}，目前為 ${currentId}。',
+			'plugin.importSettingsVersionMismatchWarning' => ({required Object importedVersion, required Object currentVersion}) => '插件版本不一致：檔案為 ${importedVersion}，目前為 ${currentVersion}。',
+			'plugin.importSettingsInvalidFile' => '無效的插件設定檔案',
+			'plugin.importSettingsSuccess' => '插件設定匯入成功',
+			'plugin.importSettingsFailed' => ({required Object error}) => '匯入插件設定失敗：${error}',
 			'gestureLock.gestureTitle' => '手勢解鎖',
 			'gestureLock.gestureHint' => '請繪製手勢密碼',
 			'gestureLock.pinTitle' => '輸入 PIN',
@@ -3058,6 +3086,8 @@ extension on TranslationsZhTw {
 			'gestureLock.setupErrorMinPoints' => '至少連接 4 個點',
 			'gestureLock.setupErrorMismatch' => '兩次手勢不一致，請重新設定',
 			'gestureLock.pinHintMinDigits' => '至少 4 位數',
+			_ => null,
+		} ?? switch (path) {
 			'appBootstrap.initializing' => '初始化中...',
 			'appBootstrap.verifyGesture' => '請驗證手勢密碼',
 			'appBootstrap.pinVerifyFailed' => 'PIN 驗證未通過',
@@ -3072,8 +3102,6 @@ extension on TranslationsZhTw {
 			'comments.loadMoreReplies' => '載入更多回覆',
 			'comments.postComment' => '發表留言',
 			'comments.postCommentHint' => '輸入留言內容',
-			_ => null,
-		} ?? switch (path) {
 			'comments.postReply' => '回覆留言',
 			'comments.postReplyHint' => '輸入回覆內容',
 			'comments.cancel' => '取消',
@@ -3572,6 +3600,8 @@ extension on TranslationsZhTw {
 			'download.noCompletedTasks' => '尚無已完成任務',
 			'download.sortComicName' => '漫畫名稱',
 			'download.clearCompletedConfirm' => '確定清除所有已完成的下載任務紀錄嗎？不會刪除書架中的漫畫或已下載的圖片。',
+			_ => null,
+		} ?? switch (path) {
 			'download.completedCleared' => '已清除已完成紀錄',
 			'download.historyDisabledHint' => '已關閉保留下載紀錄，任務完成後將自動清除',
 			'download.removeGroupRecords' => '移除該漫畫的紀錄',
@@ -3586,8 +3616,6 @@ extension on TranslationsZhTw {
 			'download.cancelDownload' => '取消下載',
 			'download.cancelAll' => '取消全部',
 			'download.cancelAllConfirm' => ({required Object count}) => '確定要取消全部 ${count} 個下載任務嗎？已完成的章節不會被刪除。',
-			_ => null,
-		} ?? switch (path) {
 			'download.cancelGroup' => '取消該漫畫的全部任務',
 			'download.cancelGroupConfirm' => ({required Object comicName, required Object count}) => '確定要取消 ${comicName} 的全部 ${count} 個下載任務嗎？已完成的章節不會被刪除。',
 			'download.cancelSelectedConfirm' => ({required Object count}) => '確定要取消下載已選取的 ${count} 個章節嗎？',

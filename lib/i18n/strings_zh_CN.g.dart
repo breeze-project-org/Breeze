@@ -3123,6 +3123,48 @@ class Translations$plugin$zh_CN {
 
 	/// zh-CN: '已是最新版本'
 	String get alreadyLatest => '已是最新版本';
+
+	/// zh-CN: '导出设置'
+	String get exportSettings => '导出设置';
+
+	/// zh-CN: '导出插件存储的数据、ID 与版本号'
+	String get exportSettingsSubtitle => '导出插件存储的数据、ID 与版本号';
+
+	/// zh-CN: '插件设置导出成功'
+	String get exportSettingsSuccess => '插件设置导出成功';
+
+	/// zh-CN: '已保存至：$path'
+	String exportSettingsSavedTo({required Object path}) => '已保存至：${path}';
+
+	/// zh-CN: '导出插件设置失败: $error'
+	String exportSettingsFailed({required Object error}) => '导出插件设置失败: ${error}';
+
+	/// zh-CN: '导入设置'
+	String get importSettings => '导入设置';
+
+	/// zh-CN: '从备份文件恢复插件设置与存储数据'
+	String get importSettingsSubtitle => '从备份文件恢复插件设置与存储数据';
+
+	/// zh-CN: '导入插件设置'
+	String get importSettingsConfirmTitle => '导入插件设置';
+
+	/// zh-CN: '导入设置将会覆盖当前插件之前存储的所有数据，是否继续？'
+	String get importSettingsOverwriteWarning => '导入设置将会覆盖当前插件之前存储的所有数据，是否继续？';
+
+	/// zh-CN: '插件 ID 不一致：文件为 $importedId，当前为 $currentId。'
+	String importSettingsIdMismatchWarning({required Object importedId, required Object currentId}) => '插件 ID 不一致：文件为 ${importedId}，当前为 ${currentId}。';
+
+	/// zh-CN: '插件版本不一致：文件为 $importedVersion，当前为 $currentVersion。'
+	String importSettingsVersionMismatchWarning({required Object importedVersion, required Object currentVersion}) => '插件版本不一致：文件为 ${importedVersion}，当前为 ${currentVersion}。';
+
+	/// zh-CN: '无效的插件设置文件'
+	String get importSettingsInvalidFile => '无效的插件设置文件';
+
+	/// zh-CN: '插件设置导入成功'
+	String get importSettingsSuccess => '插件设置导入成功';
+
+	/// zh-CN: '导入插件设置失败: $error'
+	String importSettingsFailed({required Object error}) => '导入插件设置失败: ${error}';
 }
 
 // Path: gestureLock
@@ -6249,6 +6291,20 @@ extension on Translations {
 			'plugin.uuidMismatch' => '插件 id 不一致，无法安装',
 			'plugin.currentVersion' => ({required Object version}) => '当前版本 ${version}',
 			'plugin.alreadyLatest' => '已是最新版本',
+			'plugin.exportSettings' => '导出设置',
+			'plugin.exportSettingsSubtitle' => '导出插件存储的数据、ID 与版本号',
+			'plugin.exportSettingsSuccess' => '插件设置导出成功',
+			'plugin.exportSettingsSavedTo' => ({required Object path}) => '已保存至：${path}',
+			'plugin.exportSettingsFailed' => ({required Object error}) => '导出插件设置失败: ${error}',
+			'plugin.importSettings' => '导入设置',
+			'plugin.importSettingsSubtitle' => '从备份文件恢复插件设置与存储数据',
+			'plugin.importSettingsConfirmTitle' => '导入插件设置',
+			'plugin.importSettingsOverwriteWarning' => '导入设置将会覆盖当前插件之前存储的所有数据，是否继续？',
+			'plugin.importSettingsIdMismatchWarning' => ({required Object importedId, required Object currentId}) => '插件 ID 不一致：文件为 ${importedId}，当前为 ${currentId}。',
+			'plugin.importSettingsVersionMismatchWarning' => ({required Object importedVersion, required Object currentVersion}) => '插件版本不一致：文件为 ${importedVersion}，当前为 ${currentVersion}。',
+			'plugin.importSettingsInvalidFile' => '无效的插件设置文件',
+			'plugin.importSettingsSuccess' => '插件设置导入成功',
+			'plugin.importSettingsFailed' => ({required Object error}) => '导入插件设置失败: ${error}',
 			'gestureLock.gestureTitle' => '手势解锁',
 			'gestureLock.gestureHint' => '请绘制手势密码',
 			'gestureLock.pinTitle' => '输入 PIN',
@@ -6275,6 +6331,8 @@ extension on Translations {
 			'gestureLock.setupErrorMinPoints' => '至少连接 4 个点',
 			'gestureLock.setupErrorMismatch' => '两次手势不一致，请重新设置',
 			'gestureLock.pinHintMinDigits' => '至少 4 位数字',
+			_ => null,
+		} ?? switch (path) {
 			'appBootstrap.initializing' => '初始化中....',
 			'appBootstrap.verifyGesture' => '请验证手势密码',
 			'appBootstrap.pinVerifyFailed' => 'PIN 验证未通过',
@@ -6289,8 +6347,6 @@ extension on Translations {
 			'comments.loadMoreReplies' => '加载更多回复',
 			'comments.postComment' => '发表评论',
 			'comments.postCommentHint' => '输入评论内容',
-			_ => null,
-		} ?? switch (path) {
 			'comments.postReply' => '回复评论',
 			'comments.postReplyHint' => '输入回复内容',
 			'comments.cancel' => '取消',
@@ -6789,6 +6845,8 @@ extension on Translations {
 			'download.noCompletedTasks' => '暂无已完成任务',
 			'download.sortComicName' => '漫画名称',
 			'download.clearCompletedConfirm' => '确定清除所有已完成的下载任务记录吗？不会删除书架中的漫画或已下载的图片。',
+			_ => null,
+		} ?? switch (path) {
 			'download.completedCleared' => '已清除已完成记录',
 			'download.historyDisabledHint' => '已关闭保留下载历史，任务完成后将自动清理',
 			'download.removeGroupRecords' => '移除该漫画的记录',
@@ -6803,8 +6861,6 @@ extension on Translations {
 			'download.cancelDownload' => '取消下载',
 			'download.cancelAll' => '取消全部',
 			'download.cancelAllConfirm' => ({required Object count}) => '确定要取消全部 ${count} 个下载任务吗？已完成的章节不会被删除。',
-			_ => null,
-		} ?? switch (path) {
 			'download.cancelGroup' => '取消该漫画的全部任务',
 			'download.cancelGroupConfirm' => ({required Object comicName, required Object count}) => '确定要取消 ${comicName} 的全部 ${count} 个下载任务吗？已完成的章节不会被删除。',
 			'download.cancelSelectedConfirm' => ({required Object count}) => '确定要取消下载已选中的 ${count} 个章节吗？',

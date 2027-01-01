@@ -1001,7 +1001,21 @@
     "updateFailed": "Update failed: $error",
     "uuidMismatch": "Plugin id mismatch, install rejected",
     "currentVersion": "Current version $version",
-    "alreadyLatest": "Already up to date"
+    "alreadyLatest": "Already up to date",
+    "exportSettings": "Export settings",
+    "exportSettingsSubtitle": "Export plugin stored data, ID, and version",
+    "exportSettingsSuccess": "Plugin settings exported",
+    "exportSettingsSavedTo": "Saved to: $path",
+    "exportSettingsFailed": "Failed to export plugin settings: $error",
+    "importSettings": "Import settings",
+    "importSettingsSubtitle": "Restore plugin settings and stored data from a backup file",
+    "importSettingsConfirmTitle": "Import plugin settings",
+    "importSettingsOverwriteWarning": "Importing settings will overwrite all previously stored data for this plugin. Continue?",
+    "importSettingsIdMismatchWarning": "Plugin ID mismatch: file is $importedId, current is $currentId.",
+    "importSettingsVersionMismatchWarning": "Plugin version mismatch: file is $importedVersion, current is $currentVersion.",
+    "importSettingsInvalidFile": "Invalid plugin settings file",
+    "importSettingsSuccess": "Plugin settings imported",
+    "importSettingsFailed": "Failed to import plugin settings: $error"
   },
   "gestureLock": {
     "gestureTitle": "Gesture unlock",

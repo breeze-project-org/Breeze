@@ -1151,6 +1151,20 @@ class _Translations$plugin$en_US extends Translations$plugin$zh_CN {
 	@override String get uuidMismatch => 'Plugin id mismatch, install rejected';
 	@override String currentVersion({required Object version}) => 'Current version ${version}';
 	@override String get alreadyLatest => 'Already up to date';
+	@override String get exportSettings => 'Export settings';
+	@override String get exportSettingsSubtitle => 'Export plugin stored data, ID, and version';
+	@override String get exportSettingsSuccess => 'Plugin settings exported';
+	@override String exportSettingsSavedTo({required Object path}) => 'Saved to: ${path}';
+	@override String exportSettingsFailed({required Object error}) => 'Failed to export plugin settings: ${error}';
+	@override String get importSettings => 'Import settings';
+	@override String get importSettingsSubtitle => 'Restore plugin settings and stored data from a backup file';
+	@override String get importSettingsConfirmTitle => 'Import plugin settings';
+	@override String get importSettingsOverwriteWarning => 'Importing settings will overwrite all previously stored data for this plugin. Continue?';
+	@override String importSettingsIdMismatchWarning({required Object importedId, required Object currentId}) => 'Plugin ID mismatch: file is ${importedId}, current is ${currentId}.';
+	@override String importSettingsVersionMismatchWarning({required Object importedVersion, required Object currentVersion}) => 'Plugin version mismatch: file is ${importedVersion}, current is ${currentVersion}.';
+	@override String get importSettingsInvalidFile => 'Invalid plugin settings file';
+	@override String get importSettingsSuccess => 'Plugin settings imported';
+	@override String importSettingsFailed({required Object error}) => 'Failed to import plugin settings: ${error}';
 }
 
 // Path: gestureLock
@@ -3030,6 +3044,20 @@ extension on TranslationsEnUs {
 			'plugin.uuidMismatch' => 'Plugin id mismatch, install rejected',
 			'plugin.currentVersion' => ({required Object version}) => 'Current version ${version}',
 			'plugin.alreadyLatest' => 'Already up to date',
+			'plugin.exportSettings' => 'Export settings',
+			'plugin.exportSettingsSubtitle' => 'Export plugin stored data, ID, and version',
+			'plugin.exportSettingsSuccess' => 'Plugin settings exported',
+			'plugin.exportSettingsSavedTo' => ({required Object path}) => 'Saved to: ${path}',
+			'plugin.exportSettingsFailed' => ({required Object error}) => 'Failed to export plugin settings: ${error}',
+			'plugin.importSettings' => 'Import settings',
+			'plugin.importSettingsSubtitle' => 'Restore plugin settings and stored data from a backup file',
+			'plugin.importSettingsConfirmTitle' => 'Import plugin settings',
+			'plugin.importSettingsOverwriteWarning' => 'Importing settings will overwrite all previously stored data for this plugin. Continue?',
+			'plugin.importSettingsIdMismatchWarning' => ({required Object importedId, required Object currentId}) => 'Plugin ID mismatch: file is ${importedId}, current is ${currentId}.',
+			'plugin.importSettingsVersionMismatchWarning' => ({required Object importedVersion, required Object currentVersion}) => 'Plugin version mismatch: file is ${importedVersion}, current is ${currentVersion}.',
+			'plugin.importSettingsInvalidFile' => 'Invalid plugin settings file',
+			'plugin.importSettingsSuccess' => 'Plugin settings imported',
+			'plugin.importSettingsFailed' => ({required Object error}) => 'Failed to import plugin settings: ${error}',
 			'gestureLock.gestureTitle' => 'Gesture unlock',
 			'gestureLock.gestureHint' => 'Draw gesture password',
 			'gestureLock.pinTitle' => 'Enter PIN',
@@ -3057,6 +3085,8 @@ extension on TranslationsEnUs {
 			'gestureLock.setupErrorMismatch' => 'Gestures do not match, please set again',
 			'gestureLock.pinHintMinDigits' => 'At least 4 digits',
 			'appBootstrap.initializing' => 'Initializing....',
+			_ => null,
+		} ?? switch (path) {
 			'appBootstrap.verifyGesture' => 'Please verify gesture password',
 			'appBootstrap.pinVerifyFailed' => 'PIN verification failed',
 			'appBootstrap.unlockCancelled' => 'Unlock cancelled',
@@ -3071,8 +3101,6 @@ extension on TranslationsEnUs {
 			'comments.postComment' => 'Post comment',
 			'comments.postCommentHint' => 'Enter comment content',
 			'comments.postReply' => 'Reply',
-			_ => null,
-		} ?? switch (path) {
 			'comments.postReplyHint' => 'Enter reply content',
 			'comments.cancel' => 'Cancel',
 			'comments.confirm' => 'Confirm',
@@ -3571,6 +3599,8 @@ extension on TranslationsEnUs {
 			'download.sortComicName' => 'Comic title',
 			'download.clearCompletedConfirm' => 'Clear all completed download task records? Downloaded comics and images will not be deleted.',
 			'download.completedCleared' => 'Cleared completed records',
+			_ => null,
+		} ?? switch (path) {
 			'download.historyDisabledHint' => 'Download history is disabled; completed tasks are cleared automatically',
 			'download.removeGroupRecords' => 'Remove records for this comic',
 			'download.noTasks' => 'No download tasks',
@@ -3585,8 +3615,6 @@ extension on TranslationsEnUs {
 			'download.cancelAll' => 'Cancel all',
 			'download.cancelAllConfirm' => ({required Object count}) => 'Cancel all ${count} download tasks? Completed chapters will not be deleted.',
 			'download.cancelGroup' => 'Cancel all tasks for this comic',
-			_ => null,
-		} ?? switch (path) {
 			'download.cancelGroupConfirm' => ({required Object count, required Object comicName}) => 'Cancel all ${count} download tasks for ${comicName}? Completed chapters will not be deleted.',
 			'download.cancelSelectedConfirm' => ({required Object count}) => 'Cancel downloading the ${count} selected chapters?',
 			'download.tasksCancelled' => 'Download tasks cancelled',

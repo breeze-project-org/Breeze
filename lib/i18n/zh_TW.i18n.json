@@ -1002,7 +1002,21 @@
     "updateFailed": "更新失敗： $error",
     "uuidMismatch": "插件 id 不一致，無法安裝",
     "currentVersion": "目前版本 $version",
-    "alreadyLatest": "已是最新版本"
+    "alreadyLatest": "已是最新版本",
+    "exportSettings": "匯出設定",
+    "exportSettingsSubtitle": "匯出插件儲存的資料、ID 與版本號",
+    "exportSettingsSuccess": "插件設定匯出成功",
+    "exportSettingsSavedTo": "已儲存至：$path",
+    "exportSettingsFailed": "匯出插件設定失敗：$error",
+    "importSettings": "匯入設定",
+    "importSettingsSubtitle": "從備份檔案還原插件設定與儲存資料",
+    "importSettingsConfirmTitle": "匯入插件設定",
+    "importSettingsOverwriteWarning": "匯入設定將會覆蓋目前插件先前儲存的所有資料，是否繼續？",
+    "importSettingsIdMismatchWarning": "插件 ID 不一致：檔案為 $importedId，目前為 $currentId。",
+    "importSettingsVersionMismatchWarning": "插件版本不一致：檔案為 $importedVersion，目前為 $currentVersion。",
+    "importSettingsInvalidFile": "無效的插件設定檔案",
+    "importSettingsSuccess": "插件設定匯入成功",
+    "importSettingsFailed": "匯入插件設定失敗：$error"
   },
   "gestureLock": {
     "gestureTitle": "手勢解鎖",

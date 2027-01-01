@@ -8,6 +8,7 @@ import 'package:zephyr/provider/plugin_registry_provider.dart';
 import 'package:zephyr/i18n/strings.g.dart';
 import 'package:zephyr/main.dart';
 import 'package:zephyr/network/http/plugin/unified_comic_plugin.dart';
+import 'package:zephyr/page/plugin_settings/method/plugin_settings_backup.dart';
 import 'package:zephyr/page/plugin_settings/method/plugin_settings_web_login.dart';
 import 'package:zephyr/page/plugin_settings/provider/plugin_settings_provider.dart';
 import 'package:zephyr/page/plugin_settings/widgets/plugin_settings_content.dart';
@@ -458,6 +459,8 @@ class _PluginSettingsPageState extends ConsumerState<PluginSettingsPage> {
         onOpenDetailPage: _openDetailPage,
         onCommitField: _commitField,
         onRunAction: (action) => _runAction(context, action),
+        onExportSettings: () => _exportSettings(pluginVersion),
+        onImportSettings: () => _importSettings(pluginVersion),
         onRetryLoad: () => unawaited(
           ref.read(pluginSettingsProvider(widget.from).notifier).load(),
         ),
@@ -695,6 +698,169 @@ class _PluginSettingsPageState extends ConsumerState<PluginSettingsPage> {
     }
     showSuccessToast(t.plugin.pluginDeleted);
     Navigator.of(context).pop();
+  }
+
+  Future<void> _exportSettings(String currentVersion) async {
+    try {
+      final storedData = await loadAllPluginStoredData(
+        widget.pluginRuntimeName,
+      );
+      final payload = PluginSettingsBackupPayload(
+        pluginId: widget.pluginUuid,
+        pluginVersion: currentVersion.trim(),
+        exportedAt: DateTime.now().toIso8601String(),
+        data: storedData,
+      );
+      final fileName = buildPluginSettingsBackupFileName(
+        widget.pluginRuntimeName,
+      );
+      final result = await savePluginSettingsBackupFile(
+        payload,
+        fileName: fileName,
+      );
+      if (!mounted) return;
+      switch (result.status) {
+        case PluginSettingsExportStatus.cancelled:
+          return;
+        case PluginSettingsExportStatus.browserDownload:
+        case PluginSettingsExportStatus.shared:
+          showSuccessToast(t.plugin.exportSettingsSuccess);
+        case PluginSettingsExportStatus.saved:
+          final savedPath = result.path;
+          if (savedPath != null && savedPath.isNotEmpty) {
+            showSuccessToast(t.plugin.exportSettingsSavedTo(path: savedPath));
+          } else {
+            showSuccessToast(t.plugin.exportSettingsSuccess);
+          }
+      }
+    } catch (e, st) {
+      logger.e('导出插件设置失败', error: e, stackTrace: st);
+      if (mounted) {
+        showErrorToast(t.plugin.exportSettingsFailed(error: e.toString()));
+      }
+    }
+  }
+
+  Future<void> _importSettings(String currentVersion) async {
+    try {
+      final jsonText = await pickPluginSettingsBackupText();
+      if (jsonText == null || !mounted) {
+        return;
+      }
+
+      final PluginSettingsBackupPayload payload;
+      try {
+        payload = PluginSettingsBackupPayload.parse(jsonText);
+      } on FormatException catch (e) {
+        logger.w('插件设置导入文件格式无效: $e');
+        if (mounted) {
+          showErrorToast(t.plugin.importSettingsInvalidFile);
+        }
+        return;
+      }
+
+      final normalizedCurrentVersion = currentVersion.trim();
+      final idMismatch = payload.pluginId != widget.pluginUuid;
+      final versionMismatch = payload.pluginVersion != normalizedCurrentVersion;
+
+      final confirmed = await _confirmImportSettings(
+        importedId: payload.pluginId,
+        currentId: widget.pluginUuid,
+        importedVersion: payload.pluginVersion,
+        currentVersion: normalizedCurrentVersion,
+        idMismatch: idMismatch,
+        versionMismatch: versionMismatch,
+      );
+      if (confirmed != true || !mounted) {
+        return;
+      }
+
+      await overwritePluginStoredData(widget.pluginRuntimeName, payload.data);
+      await ref.read(pluginSettingsProvider(widget.from).notifier).load();
+      if (mounted) {
+        showSuccessToast(t.plugin.importSettingsSuccess);
+      }
+    } catch (e, st) {
+      logger.e('导入插件设置失败', error: e, stackTrace: st);
+      if (mounted) {
+        showErrorToast(t.plugin.importSettingsFailed(error: e.toString()));
+      }
+    }
+  }
+
+  Future<bool?> _confirmImportSettings({
+    required String importedId,
+    required String currentId,
+    required String importedVersion,
+    required String currentVersion,
+    required bool idMismatch,
+    required bool versionMismatch,
+  }) {
+    final hasMismatch = idMismatch || versionMismatch;
+    return showCalmDialog<bool>(
+      context,
+      title: t.plugin.importSettingsConfirmTitle,
+      icon: hasMismatch
+          ? Icons.warning_amber_rounded
+          : Icons.file_download_outlined,
+      tone: CalmTone.warning,
+      bodyBuilder: (dialogContext) {
+        final c = dialogContext.calm;
+        final m = dialogContext.calmMetrics;
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              t.plugin.importSettingsOverwriteWarning,
+              style: TextStyle(fontSize: m.body, color: c.text, height: 1.4),
+            ),
+            if (idMismatch) ...[
+              const SizedBox(height: 10),
+              Text(
+                t.plugin.importSettingsIdMismatchWarning(
+                  importedId: importedId,
+                  currentId: currentId,
+                ),
+                style: TextStyle(
+                  fontSize: m.caption,
+                  color: c.warning,
+                  height: 1.4,
+                ),
+              ),
+            ],
+            if (versionMismatch) ...[
+              const SizedBox(height: 6),
+              Text(
+                t.plugin.importSettingsVersionMismatchWarning(
+                  importedVersion: importedVersion.isEmpty
+                      ? '-'
+                      : importedVersion,
+                  currentVersion: currentVersion.isEmpty ? '-' : currentVersion,
+                ),
+                style: TextStyle(
+                  fontSize: m.caption,
+                  color: c.warning,
+                  height: 1.4,
+                ),
+              ),
+            ],
+          ],
+        );
+      },
+      actionsBuilder: (dialogContext) => [
+        CalmButton(
+          label: t.common.cancel,
+          variant: CalmButtonVariant.ghost,
+          onPressed: () => Navigator.of(dialogContext).pop(false),
+        ),
+        CalmButton(
+          label: t.common.confirm,
+          variant: CalmButtonVariant.primary,
+          onPressed: () => Navigator.of(dialogContext).pop(true),
+        ),
+      ],
+    );
   }
 
   Future<void> _runAction(
