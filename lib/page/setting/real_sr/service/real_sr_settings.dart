@@ -4,11 +4,6 @@ import 'package:zephyr/page/setting/real_sr/service/android_ncnn_model_config.da
 import 'package:zephyr/util/coreml/coreml_model_config.dart';
 import 'package:zephyr/util/platform/platform_compat.dart';
 
-bool get _isDesktop =>
-    BreezePlatform.isWindows ||
-    BreezePlatform.isLinux ||
-    BreezePlatform.isMacOS;
-
 /// RealSR / Real-CUGAN 超分设置
 ///
 /// 这些配置不进入 ObjectBox 的 [GlobalSettingState]，也不进 SQLite：
@@ -40,19 +35,8 @@ class RealSrSettings {
   static Future<void> saveAutoUpscale(bool value) =>
       LocalPreferenceStore.instance.setRealSrAutoUpscale(value);
 
-  static Future<RealSrResolutionThreshold> loadResolutionThreshold() async {
-    final value = (await _state()).realSr.resolutionThreshold;
-
-    // 桌面端最高 2160p，移动设备最高 1080p
-    const desktopMax = RealSrResolutionThreshold.p2160;
-    const mobileMax = RealSrResolutionThreshold.p1080;
-    final max = _isDesktop ? desktopMax : mobileMax;
-    if (value.maxWidth > max.maxWidth) {
-      return max;
-    }
-
-    return value;
-  }
+  static Future<RealSrResolutionThreshold> loadResolutionThreshold() async =>
+      (await _state()).realSr.resolutionThreshold;
 
   static Future<void> saveResolutionThreshold(
     RealSrResolutionThreshold value,

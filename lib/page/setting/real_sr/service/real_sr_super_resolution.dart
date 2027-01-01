@@ -572,7 +572,7 @@ class RealSrSuperResolution {
     return normalizedExt;
   }
 
-  /// 判断图片是否需要超分：仅当能解析出横向分辨率且小于阈值时返回 true。
+  /// 判断图片是否需要超分：仅当能解析出横向分辨率且小于阈值（或阈值为无限制）时返回 true。
   static Future<bool> shouldUpscale(
     String inputPath, {
     RealSrResolutionThreshold? threshold,
@@ -586,7 +586,9 @@ class RealSrSuperResolution {
     try {
       buffer = await ui.ImmutableBuffer.fromFilePath(inputPath);
       descriptor = await ui.ImageDescriptor.encoded(buffer);
-      return descriptor.width < effectiveThreshold.maxWidth;
+      final maxWidth = effectiveThreshold.maxWidth;
+      if (maxWidth == null) return true;
+      return descriptor.width < maxWidth;
     } catch (e, s) {
       logger.w('RealSR 无法解析图片尺寸，跳过超分: $inputPath', error: e, stackTrace: s);
       return false;

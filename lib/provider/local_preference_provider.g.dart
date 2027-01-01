@@ -113,6 +113,7 @@ const _$RealSrResolutionThresholdEnumMap = {
   RealSrResolutionThreshold.p1080: 'p1080',
   RealSrResolutionThreshold.p1440: 'p1440',
   RealSrResolutionThreshold.p2160: 'p2160',
+  RealSrResolutionThreshold.unlimited: 'unlimited',
 };
 
 const _$RealSrNoiseLevelEnumMap = {

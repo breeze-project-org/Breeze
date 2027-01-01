@@ -439,6 +439,15 @@ void main() {
 
       await cubit.setRealSrConcurrency(null);
       expect(cubit.state.realSr.concurrencyOrNull, isNull);
+
+      await cubit.setRealSrResolutionThreshold(
+        RealSrResolutionThreshold.unlimited,
+      );
+      expect(
+        cubit.state.realSr.resolutionThreshold,
+        RealSrResolutionThreshold.unlimited,
+      );
+      expect(RealSrResolutionThreshold.unlimited.maxWidth, isNull);
     });
 
     test('字体字重可以逐个设置与整体清空', () async {

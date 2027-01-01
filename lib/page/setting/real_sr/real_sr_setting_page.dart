@@ -63,26 +63,6 @@ class _RealSrSettingPageState extends State<RealSrSettingPage> {
 
   bool get _usesCoreML => BreezePlatform.isIOS || BreezePlatform.isMacOS;
 
-  List<RealSrResolutionThreshold> get _availableThresholds {
-    if (BreezePlatform.isWindows ||
-        BreezePlatform.isLinux ||
-        BreezePlatform.isMacOS) {
-      return RealSrResolutionThreshold.values;
-    }
-    return const [
-      RealSrResolutionThreshold.p540,
-      RealSrResolutionThreshold.p720,
-      RealSrResolutionThreshold.p1080,
-    ];
-  }
-
-  RealSrResolutionThreshold get _effectiveThreshold {
-    if (_availableThresholds.contains(_resolutionThreshold)) {
-      return _resolutionThreshold;
-    }
-    return RealSrResolutionThreshold.p1080;
-  }
-
   @override
   void initState() {
     super.initState();
@@ -517,10 +497,11 @@ class _RealSrSettingPageState extends State<RealSrSettingPage> {
                     title: t.realSr.resolutionThreshold,
                     subtitle: t.realSr.resolutionThresholdSubtitle,
                     trailing: FluentDropdown<RealSrResolutionThreshold>(
-                      value: _effectiveThreshold,
-                      displayValue: _effectiveThreshold.label,
+                      value: _resolutionThreshold,
+                      displayValue: _resolutionThreshold.label,
                       items: {
-                        for (final threshold in _availableThresholds)
+                        for (final threshold
+                            in RealSrResolutionThreshold.values)
                           threshold: threshold.label,
                       },
                       onChanged: _setResolutionThreshold,

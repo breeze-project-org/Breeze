@@ -1,5 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:json_annotation/json_annotation.dart';
+import 'package:zephyr/i18n/strings.g.dart';
 
 @JsonEnum()
 enum RealSrResolutionThreshold {
@@ -12,14 +13,17 @@ enum RealSrResolutionThreshold {
   @JsonValue('p1440')
   p1440,
   @JsonValue('p2160')
-  p2160;
+  p2160,
+  @JsonValue('unlimited')
+  unlimited;
 
-  int get maxWidth => switch (this) {
+  int? get maxWidth => switch (this) {
     p540 => 540,
     p720 => 720,
     p1080 => 1080,
     p1440 => 1440,
     p2160 => 2160,
+    unlimited => null,
   };
 
   String get label => switch (this) {
@@ -28,6 +32,7 @@ enum RealSrResolutionThreshold {
     p1080 => '< 1080p',
     p1440 => '< 1440p',
     p2160 => '< 2160p',
+    unlimited => t.realSr.unlimited,
   };
 }
 
