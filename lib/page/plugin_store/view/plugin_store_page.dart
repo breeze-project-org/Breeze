@@ -9,6 +9,7 @@ import 'package:zephyr/page/plugin_store/provider/plugin_store_provider.dart';
 import 'package:zephyr/page/plugin_store/widgets/cloud_plugin_card.dart';
 import 'package:zephyr/page/plugin_store/widgets/plugin_store_status_banner.dart';
 import 'package:zephyr/plugin/utils/plugin_local_file_picker.dart';
+import 'package:zephyr/provider/plugin_registry_provider.dart';
 import 'package:zephyr/ui/ui.dart';
 import 'package:zephyr/util/system/external_link.dart';
 import 'package:zephyr/widgets/toast.dart';
@@ -125,6 +126,9 @@ class _PluginStorePageContentState
 
   Widget _buildCloudPluginsSection() {
     final notifier = ref.read(pluginStoreProvider.notifier);
+    final installedPlugins = ref.watch(
+      pluginRegistryProvider.select((s) => s.plugins),
+    );
     final (installing: installing, installMessage: installMessage) = ref.watch(
       pluginStoreProvider.select(
         (s) => (installing: s.installing, installMessage: s.installMessage),
@@ -209,6 +213,9 @@ class _PluginStorePageContentState
                     padding: const EdgeInsets.only(bottom: 10),
                     child: CloudPluginCard(
                       item: item,
+                      localState: item.manifest.uuid.trim().isNotEmpty
+                          ? installedPlugins[item.manifest.uuid.trim()]
+                          : null,
                       installing: installing,
                       onOpenHome: _openExternalUrl,
                       onInstall: () =>

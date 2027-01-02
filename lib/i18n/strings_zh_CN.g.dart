@@ -2983,6 +2983,18 @@ class Translations$plugin$zh_CN {
 	/// zh-CN: '下载更新'
 	String get downloadUpdate => '下载更新';
 
+	/// zh-CN: '覆盖安装'
+	String get overwriteInstall => '覆盖安装';
+
+	/// zh-CN: '可更新'
+	String get updateAvailable => '可更新';
+
+	/// zh-CN: '安装成功'
+	String get installSuccess => '安装成功';
+
+	/// zh-CN: '覆盖安装成功'
+	String get overwriteInstallSuccess => '覆盖安装成功';
+
 	/// zh-CN: '暂无云端插件'
 	String get noCloudPlugins => '暂无云端插件';
 
@@ -2997,6 +3009,12 @@ class Translations$plugin$zh_CN {
 
 	/// zh-CN: '正在下载并安装 $name...'
 	String installingFromCloud({required Object name}) => '正在下载并安装 ${name}...';
+
+	/// zh-CN: '正在更新 $name...'
+	String updatingFromCloud({required Object name}) => '正在更新 ${name}...';
+
+	/// zh-CN: '正在覆盖安装 $name...'
+	String overwritingFromCloud({required Object name}) => '正在覆盖安装 ${name}...';
 
 	/// zh-CN: '正在安装本地插件...'
 	String get installingFromLocal => '正在安装本地插件...';
@@ -6250,11 +6268,17 @@ extension on Translations {
 			'plugin.githubRepo' => 'GitHub 仓库',
 			'plugin.download' => '下载',
 			'plugin.downloadUpdate' => '下载更新',
+			'plugin.overwriteInstall' => '覆盖安装',
+			'plugin.updateAvailable' => '可更新',
+			'plugin.installSuccess' => '安装成功',
+			'plugin.overwriteInstallSuccess' => '覆盖安装成功',
 			'plugin.noCloudPlugins' => '暂无云端插件',
 			'plugin.noMatchingPlugins' => '没有匹配的插件',
 			'plugin.networkInstallHint' => '请输入插件脚本 URL',
 			'plugin.cloudPluginsLoadFailed' => ({required Object error}) => '云端插件列表加载失败: ${error}',
 			'plugin.installingFromCloud' => ({required Object name}) => '正在下载并安装 ${name}...',
+			'plugin.updatingFromCloud' => ({required Object name}) => '正在更新 ${name}...',
+			'plugin.overwritingFromCloud' => ({required Object name}) => '正在覆盖安装 ${name}...',
 			'plugin.installingFromLocal' => '正在安装本地插件...',
 			'plugin.installingFromNetwork' => '正在下载网络插件...',
 			'plugin.cloudDownloadFailed' => ({required Object error}) => '云端下载失败: ${error}',
@@ -6331,14 +6355,14 @@ extension on Translations {
 			'gestureLock.pinIncorrect' => 'PIN 不正确，请重试',
 			'gestureLock.appLocked' => '应用已锁定',
 			'gestureLock.verifyToUnlock' => '请先完成手势验证',
+			_ => null,
+		} ?? switch (path) {
 			'gestureLock.resetGesturePassword' => '重置手势密码',
 			'gestureLock.resetPinHint' => '请输入设置时保存的重置 PIN',
 			'gestureLock.passwordCleared' => '密码已清空，请重新设置',
 			'gestureLock.setupHintFirst' => '请连接至少 4 个点',
 			'gestureLock.setupHintConfirm' => '请再次绘制相同手势',
 			'gestureLock.setupErrorMinPoints' => '至少连接 4 个点',
-			_ => null,
-		} ?? switch (path) {
 			'gestureLock.setupErrorMismatch' => '两次手势不一致，请重新设置',
 			'gestureLock.pinHintMinDigits' => '至少 4 位数字',
 			'appBootstrap.initializing' => '初始化中....',
@@ -6845,14 +6869,14 @@ extension on Translations {
 			'fontSetting.selectFile' => '选择文件',
 			'fontSetting.sampleText' => 'Innovation in China 中国智造，慧及全球 0123456789',
 			'download.title' => '下载任务',
+			_ => null,
+		} ?? switch (path) {
 			'download.startDownload' => '开始下载',
 			'download.selectChaptersPrompt' => '请选择要下载的章节',
 			'download.taskStarted' => '下载任务已启动',
 			'download.taskStartFailed' => ({required Object error}) => '下载任务启动失败，${error}',
 			'download.queue' => '下载队列',
 			'download.noCompletedTasks' => '暂无已完成任务',
-			_ => null,
-		} ?? switch (path) {
 			'download.sortComicName' => '漫画名称',
 			'download.clearCompletedConfirm' => '确定清除所有已完成的下载任务记录吗？不会删除书架中的漫画或已下载的图片。',
 			'download.completedCleared' => '已清除已完成记录',

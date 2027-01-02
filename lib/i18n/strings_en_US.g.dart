@@ -1104,11 +1104,17 @@ class _Translations$plugin$en_US extends Translations$plugin$zh_CN {
 	@override String get githubRepo => 'GitHub Repo';
 	@override String get download => 'Download';
 	@override String get downloadUpdate => 'Download update';
+	@override String get overwriteInstall => 'Overwrite';
+	@override String get updateAvailable => 'Update available';
+	@override String get installSuccess => 'Installed successfully';
+	@override String get overwriteInstallSuccess => 'Overwritten successfully';
 	@override String get noCloudPlugins => 'No cloud plugins';
 	@override String get noMatchingPlugins => 'No matching plugins';
 	@override String get networkInstallHint => 'Enter plugin script URL';
 	@override String cloudPluginsLoadFailed({required Object error}) => 'Failed to load cloud plugins: ${error}';
 	@override String installingFromCloud({required Object name}) => 'Downloading and installing ${name}...';
+	@override String updatingFromCloud({required Object name}) => 'Updating ${name}...';
+	@override String overwritingFromCloud({required Object name}) => 'Overwriting ${name}...';
 	@override String get installingFromLocal => 'Installing local plugin...';
 	@override String get installingFromNetwork => 'Downloading network plugin...';
 	@override String cloudDownloadFailed({required Object error}) => 'Cloud download failed: ${error}';
@@ -2999,11 +3005,17 @@ extension on TranslationsEnUs {
 			'plugin.githubRepo' => 'GitHub Repo',
 			'plugin.download' => 'Download',
 			'plugin.downloadUpdate' => 'Download update',
+			'plugin.overwriteInstall' => 'Overwrite',
+			'plugin.updateAvailable' => 'Update available',
+			'plugin.installSuccess' => 'Installed successfully',
+			'plugin.overwriteInstallSuccess' => 'Overwritten successfully',
 			'plugin.noCloudPlugins' => 'No cloud plugins',
 			'plugin.noMatchingPlugins' => 'No matching plugins',
 			'plugin.networkInstallHint' => 'Enter plugin script URL',
 			'plugin.cloudPluginsLoadFailed' => ({required Object error}) => 'Failed to load cloud plugins: ${error}',
 			'plugin.installingFromCloud' => ({required Object name}) => 'Downloading and installing ${name}...',
+			'plugin.updatingFromCloud' => ({required Object name}) => 'Updating ${name}...',
+			'plugin.overwritingFromCloud' => ({required Object name}) => 'Overwriting ${name}...',
 			'plugin.installingFromLocal' => 'Installing local plugin...',
 			'plugin.installingFromNetwork' => 'Downloading network plugin...',
 			'plugin.cloudDownloadFailed' => ({required Object error}) => 'Cloud download failed: ${error}',
@@ -3081,14 +3093,14 @@ extension on TranslationsEnUs {
 			'gestureLock.appLocked' => 'App is locked',
 			'gestureLock.verifyToUnlock' => 'Please complete gesture verification',
 			'gestureLock.resetGesturePassword' => 'Reset gesture password',
+			_ => null,
+		} ?? switch (path) {
 			'gestureLock.resetPinHint' => 'Enter the reset PIN you saved',
 			'gestureLock.passwordCleared' => 'Password cleared, please set again',
 			'gestureLock.setupHintFirst' => 'Please connect at least 4 points',
 			'gestureLock.setupHintConfirm' => 'Please draw the same gesture again',
 			'gestureLock.setupErrorMinPoints' => 'Connect at least 4 points',
 			'gestureLock.setupErrorMismatch' => 'Gestures do not match, please set again',
-			_ => null,
-		} ?? switch (path) {
 			'gestureLock.pinHintMinDigits' => 'At least 4 digits',
 			'appBootstrap.initializing' => 'Initializing....',
 			'appBootstrap.verifyGesture' => 'Please verify gesture password',
@@ -3595,14 +3607,14 @@ extension on TranslationsEnUs {
 			'fontSetting.sampleText' => 'Innovation in China 中国智造，慧及全球 0123456789',
 			'download.title' => 'Download tasks',
 			'download.startDownload' => 'Start Download',
+			_ => null,
+		} ?? switch (path) {
 			'download.selectChaptersPrompt' => 'Please select chapters to download',
 			'download.taskStarted' => 'Download task started',
 			'download.taskStartFailed' => ({required Object error}) => 'Failed to start download task: ${error}',
 			'download.queue' => 'Queue',
 			'download.noCompletedTasks' => 'No completed downloads',
 			'download.sortComicName' => 'Comic title',
-			_ => null,
-		} ?? switch (path) {
 			'download.clearCompletedConfirm' => 'Clear all completed download task records? Downloaded comics and images will not be deleted.',
 			'download.completedCleared' => 'Cleared completed records',
 			'download.historyDisabledHint' => 'Download history is disabled; completed tasks are cleared automatically',

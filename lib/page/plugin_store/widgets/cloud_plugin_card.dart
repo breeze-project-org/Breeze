@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:zephyr/i18n/strings.g.dart';
 import 'package:zephyr/page/plugin_store/models/cloud_plugin_item.dart';
 import 'package:zephyr/plugin/plugin_registry_service.dart';
+import 'package:zephyr/plugin/utils/plugin_version_utils.dart';
 import 'package:zephyr/ui/ui.dart';
 import 'package:zephyr/widgets/plugin_icon.dart';
 
@@ -12,23 +13,33 @@ class CloudPluginCard extends StatelessWidget {
     required this.installing,
     required this.onOpenHome,
     required this.onInstall,
+    this.localState,
   });
 
   final CloudPluginItem item;
   final bool installing;
   final ValueChanged<String> onOpenHome;
   final VoidCallback onInstall;
+  final PluginRuntimeState? localState;
 
   @override
   Widget build(BuildContext context) {
     final c = context.calm;
     final m = context.calmMetrics;
     final manifest = item.manifest;
-    final localState = manifest.uuid.isNotEmpty
-        ? PluginRegistryService.I.getByUuid(manifest.uuid)
-        : null;
-    final isInstalled = localState != null && !localState.isDeleted;
-    final localVersion = localState?.version.trim() ?? '';
+    final effectiveLocalState =
+        localState ??
+        (manifest.uuid.isNotEmpty
+            ? PluginRegistryService.I.getByUuid(manifest.uuid)
+            : null);
+    final isInstalled =
+        effectiveLocalState != null && !effectiveLocalState.isDeleted;
+    final localVersion = effectiveLocalState?.version.trim() ?? '';
+    final cloudVersion = manifest.version.trim();
+    final hasUpdate =
+        isInstalled &&
+        cloudVersion.isNotEmpty &&
+        compareVersion(cloudVersion, localVersion) > 0;
     final creatorText = manifest.authorOf(item.repo);
     final title = manifest.name.trim().isNotEmpty
         ? manifest.name.trim()
@@ -67,7 +78,14 @@ class CloudPluginCard extends StatelessWidget {
                             ),
                           ),
                         ),
-                        if (isInstalled) ...[
+                        if (hasUpdate) ...[
+                          const SizedBox(width: 8),
+                          CalmBadge(
+                            label: t.plugin.updateAvailable,
+                            tone: CalmBadgeTone.warning,
+                            dot: true,
+                          ),
+                        ] else if (isInstalled) ...[
                           const SizedBox(width: 8),
                           CalmBadge(
                             label: t.plugin.installed,
@@ -155,14 +173,22 @@ class CloudPluginCard extends StatelessWidget {
                         : () => onOpenHome(item.githubRepositoryUrl),
                   ),
                 CalmButton(
-                  label: isInstalled
+                  label: !isInstalled
+                      ? t.plugin.download
+                      : hasUpdate
                       ? t.plugin.downloadUpdate
-                      : t.plugin.download,
-                  icon: Icons.download_rounded,
+                      : t.plugin.overwriteInstall,
+                  icon: !isInstalled
+                      ? Icons.download_rounded
+                      : hasUpdate
+                      ? Icons.system_update_alt_rounded
+                      : Icons.refresh_rounded,
                   size: CalmButtonSize.xs,
-                  variant: isInstalled
-                      ? CalmButtonVariant.secondary
-                      : CalmButtonVariant.tonal,
+                  variant: !isInstalled
+                      ? CalmButtonVariant.tonal
+                      : hasUpdate
+                      ? CalmButtonVariant.primary
+                      : CalmButtonVariant.secondary,
                   loading: installing,
                   onPressed: installing ? null : onInstall,
                 ),

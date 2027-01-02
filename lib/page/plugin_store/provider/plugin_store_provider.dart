@@ -7,7 +7,9 @@ import 'package:zephyr/i18n/strings.g.dart';
 import 'package:zephyr/main.dart';
 import 'package:zephyr/page/plugin_store/models/cloud_plugin_item.dart';
 import 'package:zephyr/plugin/plugin_install_service.dart';
+import 'package:zephyr/plugin/plugin_registry_service.dart';
 import 'package:zephyr/plugin/utils/plugin_cloud_download_utils.dart';
+import 'package:zephyr/plugin/utils/plugin_version_utils.dart';
 import 'package:zephyr/util/json/json_value.dart';
 import 'package:zephyr/widgets/toast.dart';
 
@@ -65,10 +67,22 @@ class PluginStore extends _$PluginStore {
     final name = item.manifest.name.trim().isEmpty
         ? item.repo
         : item.manifest.name.trim();
-    state = state.copyWith(
-      installing: true,
-      installMessage: t.plugin.installingFromCloud(name: name),
-    );
+    final uuid = item.manifest.uuid.trim();
+    final localState = uuid.isNotEmpty
+        ? PluginRegistryService.I.getByUuid(uuid)
+        : null;
+    final isInstalled = localState != null && !localState.isDeleted;
+    final cloudVersion = item.manifest.version.trim();
+    final hasUpdate =
+        isInstalled &&
+        cloudVersion.isNotEmpty &&
+        compareVersion(cloudVersion, localState.version.trim()) > 0;
+    final installMessage = !isInstalled
+        ? t.plugin.installingFromCloud(name: name)
+        : hasUpdate
+        ? t.plugin.updatingFromCloud(name: name)
+        : t.plugin.overwritingFromCloud(name: name);
+    state = state.copyWith(installing: true, installMessage: installMessage);
     try {
       final message = await PluginInstallService.I.installFromCloud(item);
       _reportInstallSuccess(message);

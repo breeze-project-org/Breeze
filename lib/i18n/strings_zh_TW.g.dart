@@ -1105,11 +1105,17 @@ class Translations$plugin$zh_TW extends Translations$plugin$zh_CN {
 	@override String get githubRepo => 'GitHub 倉庫';
 	@override String get download => '下載';
 	@override String get downloadUpdate => '下載更新';
+	@override String get overwriteInstall => '覆蓋安裝';
+	@override String get updateAvailable => '可更新';
+	@override String get installSuccess => '安裝成功';
+	@override String get overwriteInstallSuccess => '覆蓋安裝成功';
 	@override String get noCloudPlugins => '尚無雲端插件';
 	@override String get noMatchingPlugins => '沒有符合的插件';
 	@override String get networkInstallHint => '請輸入插件指令碼 URL';
 	@override String cloudPluginsLoadFailed({required Object error}) => '雲端插件清單載入失敗： ${error}';
 	@override String installingFromCloud({required Object name}) => '正在下載並安裝 ${name}...';
+	@override String updatingFromCloud({required Object name}) => '正在更新 ${name}...';
+	@override String overwritingFromCloud({required Object name}) => '正在覆蓋安裝 ${name}...';
 	@override String get installingFromLocal => '正在安裝本機插件...';
 	@override String get installingFromNetwork => '正在下載網路插件...';
 	@override String cloudDownloadFailed({required Object error}) => '雲端下載失敗： ${error}';
@@ -3001,11 +3007,17 @@ extension on TranslationsZhTw {
 			'plugin.githubRepo' => 'GitHub 倉庫',
 			'plugin.download' => '下載',
 			'plugin.downloadUpdate' => '下載更新',
+			'plugin.overwriteInstall' => '覆蓋安裝',
+			'plugin.updateAvailable' => '可更新',
+			'plugin.installSuccess' => '安裝成功',
+			'plugin.overwriteInstallSuccess' => '覆蓋安裝成功',
 			'plugin.noCloudPlugins' => '尚無雲端插件',
 			'plugin.noMatchingPlugins' => '沒有符合的插件',
 			'plugin.networkInstallHint' => '請輸入插件指令碼 URL',
 			'plugin.cloudPluginsLoadFailed' => ({required Object error}) => '雲端插件清單載入失敗： ${error}',
 			'plugin.installingFromCloud' => ({required Object name}) => '正在下載並安裝 ${name}...',
+			'plugin.updatingFromCloud' => ({required Object name}) => '正在更新 ${name}...',
+			'plugin.overwritingFromCloud' => ({required Object name}) => '正在覆蓋安裝 ${name}...',
 			'plugin.installingFromLocal' => '正在安裝本機插件...',
 			'plugin.installingFromNetwork' => '正在下載網路插件...',
 			'plugin.cloudDownloadFailed' => ({required Object error}) => '雲端下載失敗： ${error}',
@@ -3082,14 +3094,14 @@ extension on TranslationsZhTw {
 			'gestureLock.pinIncorrect' => 'PIN 不正確，請重試',
 			'gestureLock.appLocked' => 'App已鎖定',
 			'gestureLock.verifyToUnlock' => '請先完成手勢驗證',
+			_ => null,
+		} ?? switch (path) {
 			'gestureLock.resetGesturePassword' => '重設手勢密碼',
 			'gestureLock.resetPinHint' => '請輸入設定時儲存的重設 PIN',
 			'gestureLock.passwordCleared' => '密碼已清除，請重新設定',
 			'gestureLock.setupHintFirst' => '請連線至少 4 個點',
 			'gestureLock.setupHintConfirm' => '請再次繪製相同手勢',
 			'gestureLock.setupErrorMinPoints' => '至少連接 4 個點',
-			_ => null,
-		} ?? switch (path) {
 			'gestureLock.setupErrorMismatch' => '兩次手勢不一致，請重新設定',
 			'gestureLock.pinHintMinDigits' => '至少 4 位數',
 			'appBootstrap.initializing' => '初始化中...',
@@ -3596,14 +3608,14 @@ extension on TranslationsZhTw {
 			'fontSetting.selectFile' => '選擇檔案',
 			'fontSetting.sampleText' => 'Innovation in China 中國智造，慧及全球 0123456789',
 			'download.title' => '下載任務',
+			_ => null,
+		} ?? switch (path) {
 			'download.startDownload' => '開始下載',
 			'download.selectChaptersPrompt' => '請選擇要下載的章節',
 			'download.taskStarted' => '下載任務已啟動',
 			'download.taskStartFailed' => ({required Object error}) => '下載任務啟動失敗，${error}',
 			'download.queue' => '下載佇列',
 			'download.noCompletedTasks' => '尚無已完成任務',
-			_ => null,
-		} ?? switch (path) {
 			'download.sortComicName' => '漫畫名稱',
 			'download.clearCompletedConfirm' => '確定清除所有已完成的下載任務紀錄嗎？不會刪除書架中的漫畫或已下載的圖片。',
 			'download.completedCleared' => '已清除已完成紀錄',

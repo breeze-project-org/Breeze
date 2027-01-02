@@ -8,6 +8,7 @@ import 'package:zephyr/page/plugin_store/models/cloud_plugin_item.dart';
 import 'package:zephyr/plugin/plugin_registry_service.dart';
 import 'package:zephyr/plugin/utils/plugin_cloud_download_utils.dart';
 import 'package:zephyr/plugin/utils/plugin_update_channel_utils.dart';
+import 'package:zephyr/plugin/utils/plugin_version_utils.dart';
 
 const _blockedPluginUuid = kDebugMode
     ? ''
@@ -149,6 +150,8 @@ class PluginInstallService {
     if (!allowReplaceExisting) {
       _validateUuidNotDuplicated(resolvedUuid);
     }
+    final wasInstalled = existing != null && !existing.isDeleted;
+    final previousVersion = existing?.version.trim() ?? '';
 
     final now = DateTime.now().toUtc();
     final existingInfo = await _findExistingPluginInfoByUuid(resolvedUuid);
@@ -186,7 +189,13 @@ class PluginInstallService {
       logger.w('安装后刷新 getInfo 失败: $resolvedUuid', error: e, stackTrace: st);
     }
 
-    return existing == null ? '安装成功' : '更新成功';
+    if (!wasInstalled) {
+      return t.plugin.installSuccess;
+    }
+    if (compareVersion(version, previousVersion) > 0) {
+      return t.plugin.updateSuccess;
+    }
+    return t.plugin.overwriteInstallSuccess;
   }
 
   void _validateUuidNotDuplicated(String uuid) {

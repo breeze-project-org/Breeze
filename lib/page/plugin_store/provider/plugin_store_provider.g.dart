@@ -44,7 +44,7 @@ final class PluginStoreProvider
   }
 }
 
-String _$pluginStoreHash() => r'37570895ab218f89dd3e04c3df27f990b7366aa2';
+String _$pluginStoreHash() => r'38f16b4e076d7426bf33b645e3f9ebd63a617622';
 
 /// 插件商店 Notifier：管理云端插件列表与安装进度。
 
